@@ -4,7 +4,7 @@
     "html_url": "https://github.com/MaiwulanjiangMaiming/DualWeChat",
     "description": "macOS 微信双开 — 修改 Bundle Identifier 绕过单实例检测，一键安装，支持 10 套自定义图标主题",
     "language": "Python",
-    "stargazers_count": 7,
+    "stargazers_count": 8,
     "forks_count": 5,
     "topics": [
       "dual-instance",
@@ -15,7 +15,7 @@
       "shell",
       "wechat"
     ],
-    "updated_at": "2026-11-03T05:50:52Z"
+    "updated_at": "2026-11-30T03:32:46Z"
   },
   {
     "name": "Deepseek-harness-SSH-toolkit",
