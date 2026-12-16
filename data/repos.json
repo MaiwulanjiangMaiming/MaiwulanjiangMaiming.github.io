@@ -2,10 +2,10 @@
   {
     "name": "DualWeChat",
     "html_url": "https://github.com/MaiwulanjiangMaiming/DualWeChat",
-    "description": "macOS 微信双开 — 修改 Bundle Identifier 绕过单实例检测，一键安装，支持 10 套自定义图标主题",
-    "language": "Python",
+    "description": "Run two WeChat accounts side by side on macOS, with separate app data and customizable Dock icons.",
+    "language": "Swift",
     "stargazers_count": 10,
-    "forks_count": 5,
+    "forks_count": 6,
     "topics": [
       "dual-instance",
       "icon-generator",
@@ -15,7 +15,7 @@
       "shell",
       "wechat"
     ],
-    "updated_at": "2026-12-08T13:42:06Z"
+    "updated_at": "2026-12-15T10:45:23Z"
   },
   {
     "name": "Deepseek-harness-SSH-toolkit",
@@ -51,6 +51,16 @@
     "forks_count": 0,
     "topics": [],
     "updated_at": "2026-10-27T14:19:50Z"
+  },
+  {
+    "name": "DualChatGPT",
+    "html_url": "https://github.com/MaiwulanjiangMaiming/DualChatGPT",
+    "description": "Run two ChatGPT accounts side by side on macOS, with separate Codex workspaces and customizable Dock icons.",
+    "language": "Swift",
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "topics": [],
+    "updated_at": "2026-12-15T09:53:26Z"
   },
   {
     "name": "MaiwulanjiangMaiming.github.io",
