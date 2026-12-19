@@ -22,7 +22,7 @@
     "html_url": "https://github.com/MaiwulanjiangMaiming/Deepseek-harness-SSH-toolkit",
     "description": "SSH remote workspaces for DeepSeek Harness",
     "language": "JavaScript",
-    "stargazers_count": 4,
+    "stargazers_count": 5,
     "forks_count": 2,
     "topics": [
       "deepseek-harness",
@@ -30,7 +30,7 @@
       "remote-development",
       "ssh"
     ],
-    "updated_at": "2026-11-26T07:29:25Z"
+    "updated_at": "2026-12-17T02:46:12Z"
   },
   {
     "name": "MatrixSpy",
@@ -51,6 +51,25 @@
     "forks_count": 0,
     "topics": [],
     "updated_at": "2026-10-27T14:19:50Z"
+  },
+  {
+    "name": "Markedit-Voice",
+    "html_url": "https://github.com/MaiwulanjiangMaiming/Markedit-Voice",
+    "description": "Read Markdown aloud in MarkEdit on macOS with local English and Chinese voices, sentence highlighting and auto-scroll.",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "topics": [
+      "accessibility",
+      "macos",
+      "markdown",
+      "markedit",
+      "piper-tts",
+      "read-aloud",
+      "text-to-speech",
+      "tts"
+    ],
+    "updated_at": "2026-12-17T14:20:36Z"
   },
   {
     "name": "DualChatGPT",
