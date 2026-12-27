@@ -46,9 +46,18 @@
   }
 
   const scenes = samplingPaths.map(prepare);
-  pulseSequences.forEach((sequence, i) => {
+  pulseSequences.sequences.forEach((sequence, i) => {
     scenes.splice(4 + 5*i, 0, {...sequence, type: 'Sequence', duration: 5600});
   });
+
+  const topics = {
+    sequences: {...pulseSequences.multiEcho, type: 'Sequence', duration: 5600},
+    reconstruction: reconstructionScene,
+    quantitative: fingerprintScene,
+    optimization: descentScene
+  };
+  scenes.unshift(precessionScene, descentScene);
+  scenes.splice(3, 0, topics.sequences, reconstructionScene, fingerprintScene);
 
   let index = 0;
   let current = scenes[index];
@@ -152,7 +161,9 @@
   function paint() {
     const canvas = viewer.open ? large : compact;
     const ctx = canvas.getContext('2d');
-    const progress = clamp(elapsed / current.duration, 0, 1);
+    const phase = elapsed / current.duration;
+    // Let a continuous scene run through the hold and fade without restarting.
+    const progress = current.continuous ? (reduced.matches ? 0 : phase) : clamp(phase, 0, 1);
     ctx.setTransform(canvas.width/280, 0, 0, canvas.height/200, 0, 0);
     ctx.clearRect(0,0,280,200);
     ctx.save();
@@ -173,7 +184,7 @@
     current = scenes[index];
     elapsed = reduced.matches ? current.duration : 0;
     fadeIn = fadeFromBlank;
-    const label = (current.type === 'Sequence' ? '' : current.type + ' · ') + current.name;
+    const label = current.shots ? current.type + ' · ' + current.name : current.name;
     players.forEach(el => {
       el.querySelector('.diagram-label').textContent = label;
     });
@@ -181,7 +192,7 @@
     description.textContent = current.description;
     large.setAttribute('aria-label', label + '. ' + current.description);
     viewer.querySelector('.diagram-kind').textContent =
-      current.type === 'Sequence' ? 'Pulse sequence' : current.type + ' k-space';
+      current.type === 'Sequence' ? 'Pulse sequence' : current.shots ? current.type + ' k-space' : current.type;
     paint();
   }
 
@@ -240,11 +251,17 @@
   }
 
   // Keep the phase and the camera identical on both sides of the zoom.
-  let zoom, closing = false;
-  function zoomDiagram(exit) {
+  let zoom, closing = false, trigger = opener;
+  function zoomDiagram(exit, source = opener) {
     if (closing) return;
     closing = exit;
-    const origin = compact.getBoundingClientRect();
+    if (!exit) trigger = source;
+    let origin = compact.getBoundingClientRect();
+    // From a topic below the fold, expand from its title if the plot is offscreen.
+    if (trigger !== opener && (origin.bottom < 0 || origin.top > innerHeight)) {
+      const box = trigger.getBoundingClientRect();
+      origin = {x: box.right, y: box.top, width: box.height};
+    }
     if (!exit) {
       viewer.showModal();
       size(large);
@@ -263,7 +280,7 @@
       closing = false;
       paint();
       schedule();
-      opener.focus({preventScroll:true});
+      trigger.focus({preventScroll:true});
     };
     viewer.classList.toggle('is-closing', exit);
     if (reduced.matches || !large.animate) return finish();
@@ -272,6 +289,14 @@
     zoom.onfinish = finish;
   }
 
+  for (const button of document.querySelectorAll('.home-interests [data-scene]')) {
+    const scene = topics[button.dataset.scene];
+    button.title = 'Watch ' + scene.name;
+    button.addEventListener('click', () => {
+      select(scenes.indexOf(scene), false);
+      zoomDiagram(false, button);
+    });
+  }
   close.addEventListener('click', () => zoomDiagram(true));
   viewer.addEventListener('cancel', event => { event.preventDefault(); zoomDiagram(true); });
   viewer.addEventListener('click', event => { if (event.target === viewer) zoomDiagram(true); });

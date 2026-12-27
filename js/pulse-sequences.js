@@ -121,7 +121,16 @@ const pulseSequences = (() => {
     echo(start + 2 * spacing, 44);
   }
 
-  return [
+  const multiEcho = diagram('Multi-echo GRE',
+    'One excitation, four echoes. Reversing the readout gradient produces successive echoes as the signal decays.',
+    ({pulse, gradient, echo}) => {
+      pulse(53, 'α', 8);
+      gradient(2, 82, 18, 10);
+      gradient(3, 82, 21, -11);
+      for (let i = 0; i < 4; i++) echo(115 + 44*i, 40, 17 * Math.exp(-.38*i), i % 2 ? -1 : 1);
+    });
+
+  return {multiEcho, sequences: [
     diagram('Spin echo', 'A 180° pulse refocuses the spins to form an echo.', spinEcho),
     diagram('Gradient echo', 'Reversing the readout gradient forms an echo.', ({pulse, gradient, echo}) => {
       pulse(60, 'α');
@@ -152,5 +161,5 @@ const pulseSequences = (() => {
       }
     }),
     diagram('Inversion recovery', 'An inversion pulse precedes excitation and spin echo readout.', tools => spinEcho(tools, true))
-  ];
+  ]};
 })();

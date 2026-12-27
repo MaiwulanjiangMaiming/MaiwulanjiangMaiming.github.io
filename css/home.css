@@ -14,7 +14,7 @@
 .home-hero h1 {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(2.8rem, 6.1vw, 4.45rem);
+  font-size: clamp(2.7rem, 6.25vw, 3.65rem);
   font-weight: 600;
   letter-spacing: -.04em;
   line-height: 1.03;
@@ -68,10 +68,34 @@
 }
 
 .home-interests { margin: 0 }
-.home-interests div { padding-block: 1.18rem }
+.home-interests div { padding-block: .8rem }
 .home-interests div + div { border-top: 1px solid var(--border) }
 .home-interests div:first-child { padding-top: .2rem }
 .home-interests dt { color: var(--text); font-weight: 600 }
+.home-interests button {
+  display: inline;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  transition: color .16s ease;
+}
+.home-interests button::after {
+  content: "";
+  display: inline-block;
+  margin-left: .5em;
+  vertical-align: .05em;
+  width: .53em;
+  height: .64em;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  opacity: .6;
+}
+.home-interests button:is(:hover, :focus-visible) { color: var(--primary) }
+.home-interests button:is(:hover, :focus-visible)::after { opacity: 1 }
 .home-interests dd {
   margin: .1rem 0 0;
   color: var(--muted);
@@ -140,7 +164,7 @@
 
 @media (max-width: 660px) {
   .home-hero h1 {
-    font-size: clamp(2.6rem, 10.8vw, 4.2rem);
+    font-size: clamp(2rem, 10.4vw, 3.8rem);
   }
 
   .home-details {
