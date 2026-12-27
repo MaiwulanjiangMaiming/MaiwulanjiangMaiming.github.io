@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-theme-mode="light"><head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="GitHub projects showcasing code in medical imaging, machine learning, and research.">
@@ -11,605 +11,132 @@
 <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="https://maiwulanjiangmaiming.github.io/feed.xml">
 <title>Projects - Maiwulanjiang Maiming</title>
 <link rel="icon" type="image/svg+xml" href="../images/web_icon.svg">
-<script>
-(function(){var m=localStorage.getItem('theme-mode')||localStorage.getItem('theme')||'auto';var p=window.matchMedia('(prefers-color-scheme: light)').matches;var t=m==='auto'?(p?'light':'dark'):m;document.documentElement.setAttribute('data-theme',t);document.documentElement.setAttribute('data-theme-mode',m)})();
-</script>
+<script src="../js/theme.js?v=2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,600&amp;family=Outfit:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/style.css?v=20">
-<link rel="prefetch" href="../data/papers.json">
-<link rel="prefetch" href="../data/research.json">
-<link rel="prefetch" href="../data/projects.json">
-<script src="https://cdn.jsdelivr.net/npm/fuse.js@7/dist/fuse.min.js"></script>
+<link rel="stylesheet" href="../css/style.css?v=35">
+<link rel="stylesheet" href="../css/editorial.css?v=9">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="container">
-    <div class="brand">Under Achiever Hub</div>
-    <nav class="nav">
+    <a class="brand" href="../index.html">Under Achiever Hub</a>
+    <nav class="nav" aria-label="Main navigation">
       <a href="../index.html">Home</a>
       <a href="papers.html">Publications</a>
       <a href="research.html">Research</a>
-      <a href="projects.html" class="active">Projects</a>
+      <a href="projects.html" class="active" aria-current="page"><span class="nav-highlight" aria-hidden="true"></span>Projects</a>
       <a href="everyday.html">Everyday MRI</a>
       <a href="moments.html">Moments</a>
       <a href="about.html">About me</a>
-    </nav><button id="search-btn" aria-label="Search" onclick="openSearch()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button><button id="theme-toggle" aria-label="Light mode (click → dark)" data-mode="light" title="Light mode (click → dark)"><svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg></button>
+    </nav>
+    <div class="header-actions">
+      <button id="search-btn" type="button" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k /" title="Search (/)">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 4.5 4.5"/></svg>
+        <kbd aria-hidden="true">/</kbd>
+      </button>
+      <div id="theme-toggle" role="radiogroup" aria-label="Appearance">
+        <label title="Light">
+          <input type="radio" name="theme" value="light" aria-label="Light">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+        </label>
+        <label title="Follow system">
+          <input type="radio" name="theme" value="auto" aria-label="Follow system">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.3"/><path d="M12 17v3m-4 0h8"/></svg>
+        </label>
+        <label title="Dark">
+          <input type="radio" name="theme" value="dark" aria-label="Dark">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.1A8.6 8.6 0 0 1 9.9 3.5a8.6 8.6 0 1 0 10.6 10.6Z"/></svg>
+        </label>
+      </div>
+    </div>
   </div>
 </header>
-<main class="container">
-  <h1>Projects</h1>
+<main id="main" class="container editorial">
+  <header class="editorial-heading editorial-heading--split">
+    <h1>Projects</h1>
+    <a class="editorial-link editorial-meta with-arrow" href="#repositories">Repositories</a>
+  </header>
 
-  <!-- GRI Scanner -->
-  <section class="contribution-section">
-    <h2 class="contribution-title">🚀 GitHub Resonance Imaging</h2>
+  <section class="editorial-section" aria-labelledby="projects-gri-heading">
+    <div class="project-heading">
+      <h2 id="projects-gri-heading">GitHub Resonance Imaging</h2>
+      <a class="editorial-link with-arrow" href="gri-demo.html">Try GRI demo</a>
+    </div>
+    <div class="editorial-meta" id="gri-source">
+      <span id="gri-source-label" role="status">GRI sample</span>
+      <button class="editorial-link" type="button" id="gri-swap-source" hidden>Scan @MaiwulanjiangMaiming</button>
+    </div>
     <div id="gri-scanner">
-      <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Animated demo of a GitHub contribution graph styled as an MRI scan. Weeks act as phase-encode lines, days as frequency-encode, commits as signal intensity. A scan line sweeps left to right, filling k-space and forming an echo, then reconstructs a contribution image that reads GRI.</h2>
-      <div style="padding:1rem 0;">
-        <div id="scanner-card" style="max-width: 640px; margin: 0px auto; background: rgb(255, 255, 255); border: 1px solid rgb(232, 236, 241); border-radius: 16px; padding: 20px 24px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: rgb(30, 41, 59); overflow-x: auto; box-shadow: rgba(0, 0, 0, 0.04) 0px 1px 3px, rgba(0, 0, 0, 0.04) 0px 8px 24px;">
-          <!-- Header -->
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <svg id="hdr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
-              <span id="hdr-title" style="font-size: 14px; color: rgb(30, 41, 59); letter-spacing: 0.3px; font-weight: 500;">GitHub Resonance Imaging <span id="hdr-gri" style="color: rgb(8, 145, 178); font-weight: 600;">(GRI)</span></span>
-            </div>
-            <span id="hdr-badge" style="display: flex; align-items: center; gap: 6px; font-size: 11px; background: rgb(240, 253, 250); border: 1px solid rgb(204, 251, 241); border-radius: 20px; padding: 3px 10px;">
-              <span style="width:6px;height:6px;border-radius:50%;background:#45e0d8;animation:pulse 2s ease-in-out infinite;"></span>
-              <span id="gri-status" style="color: rgb(8, 145, 178); font-weight: 500;">ACQUIRING</span>
-            </span>
-          </div>
-          <style>@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}</style>
-
-          <!-- Parameters -->
-          <div id="params-row" style="display:flex;flex-wrap:nowrap;gap:4px;margin-bottom:16px;font-size:10px;overflow-x:auto;">
-            <span class="param-chip" style="background: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 6px; padding: 3px 8px; color: rgb(100, 116, 139); white-space: nowrap;">Seq <span class="param-val" style="color: rgb(8, 145, 178); font-weight: 600;">GitEcho</span></span>
-            <span class="param-chip" style="background: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 6px; padding: 3px 8px; color: rgb(100, 116, 139); white-space: nowrap;">TR <span class="param-val" style="color: rgb(8, 145, 178); font-weight: 600;">7 d</span></span>
-            <span class="param-chip" style="background: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 6px; padding: 3px 8px; color: rgb(100, 116, 139); white-space: nowrap;">TE <span class="param-val" style="color: rgb(8, 145, 178); font-weight: 600;">24 h</span></span>
-            <span class="param-chip" style="background: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 6px; padding: 3px 8px; color: rgb(100, 116, 139); white-space: nowrap;">FA <span class="param-val" style="color: rgb(8, 145, 178); font-weight: 600;">42°</span></span>
-            <span class="param-chip" style="background: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 6px; padding: 3px 8px; color: rgb(100, 116, 139); white-space: nowrap;">Matrix <span class="param-val" style="color: rgb(8, 145, 178); font-weight: 600;">52×7</span></span>
-            <span class="param-chip" style="background: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 6px; padding: 3px 8px; color: rgb(100, 116, 139); white-space: nowrap;">FOV <span class="param-val" style="color: rgb(8, 145, 178); font-weight: 600;">365 d</span></span>
-            <span class="param-chip" style="background: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 6px; padding: 3px 8px; color: rgb(100, 116, 139); white-space: nowrap;">NEX <span class="param-val" style="color: rgb(8, 145, 178); font-weight: 600;">1</span></span>
-            <span class="param-chip" style="background: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 6px; padding: 3px 8px; color: rgb(100, 116, 139); white-space: nowrap;">Slice <span class="param-val" style="color: rgb(8, 145, 178); font-weight: 600;">main</span></span>
-          </div>
-
-          <!-- Tooltip -->
-          <div id="gri-tooltip" style="position: fixed; background: rgb(246, 248, 250); border: 1px solid rgb(208, 215, 222); border-radius: 6px; padding: 6px 10px; font-size: 11px; color: rgb(30, 41, 59); pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 1000; white-space: nowrap; box-shadow: rgba(0, 0, 0, 0.3) 0px 4px 12px; left: 560px; top: 172px;"><strong>0</strong> echo on <strong>2025-12-04</strong></div>
-
-          <!-- Main Canvas -->
-          <div id="main-wrap" style="background: rgb(255, 255, 255); border: 1px solid rgb(226, 232, 240); border-radius: 12px; padding: 12px 14px; position: relative;">
-            <canvas id="gri-main" style="display: block; width: 596px; height: 93px; cursor: default;" width="1192" height="186"></canvas>
-          </div>
-
-          <!-- Bottom Panel -->
-          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;align-items:flex-start;">
-            <!-- k-space -->
-            <div style="flex:0 0 auto;">
-              <div id="k-label" style="font-size: 10px; color: rgb(148, 163, 184); margin-bottom: 4px; padding-left: 2px;">k-space</div>
-              <canvas id="gri-k" style="border: 1px solid rgb(226, 232, 240); border-radius: 8px; background: rgb(255, 255, 255); display: block; width: 168px; height: 96px;" width="336" height="192"></canvas>
-            </div>
-            <!-- Echo -->
-            <div style="flex:0 0 auto;">
-              <div id="e-label" style="font-size: 10px; color: rgb(148, 163, 184); margin-bottom: 4px; padding-left: 2px;">MR signal (echo)</div>
-              <canvas id="gri-echo" style="border: 1px solid rgb(226, 232, 240); border-radius: 8px; background: rgb(255, 255, 255); display: block; width: 196px; height: 96px;" width="392" height="192"></canvas>
-            </div>
-            <!-- HUD -->
-            <div id="hud-panel" style="flex: 1 1 0%; min-width: 140px; background: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 10px; padding: 12px 14px; font-size: 12px; color: rgb(148, 163, 184); line-height: 2;">
-              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e2b38;padding-bottom:6px;margin-bottom:6px;">
-                <span>PE line</span>
-                <span id="gri-pe" style="color: rgb(30, 41, 59); font-weight: 600; font-family: ui-monospace, monospace;">49 / 52</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e2b38;padding-bottom:6px;margin-bottom:6px;">
-                <span>TR elapsed</span>
-                <span id="gri-tr" style="color: rgb(30, 41, 59); font-weight: 600; font-family: ui-monospace, monospace;">49 wk</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span>Σ signal</span>
-                <span id="gri-total" style="color:#86f2b0;font-weight:600;font-family:ui-monospace,monospace;">382 au</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Controls -->
-          <div style="display:flex;gap:8px;margin-top:14px;">
-            <button id="gri-play" aria-label="Pause or play scan" style="background: rgb(255, 255, 255); border: 1px solid rgb(209, 213, 219); color: rgb(30, 41, 59); border-radius: 10px; padding: 7px 12px; font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: 0.15s; box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 2px;" onmouseover="this.style.background='#f9fafb';this.style.borderColor='#9ca3af'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#d1d5db'">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
-            </button>
-            <button id="gri-rescan" style="background: rgb(255, 255, 255); border: 1px solid rgb(209, 213, 219); color: rgb(30, 41, 59); border-radius: 10px; padding: 7px 14px; font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-size: 12px; cursor: pointer; font-weight: 500; transition: 0.15s; box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 2px;" onmouseover="this.style.background='#f9fafb';this.style.borderColor='#9ca3af'" onmouseout="this.style.background='#ffffff';this.style.borderColor='#d1d5db'">Re-scan</button>
-          </div>
-        </div>
-      </div>
+      <a class="editorial-link" href="gri-demo.html">Open the GRI demo</a>
     </div>
   </section>
 
-  <p class="muted">Public repositories from <a href="https://github.com/MaiwulanjiangMaiming" target="_blank" rel="noopener">@MaiwulanjiangMaiming</a> · <a href="gri-demo.html">Try GRI Demo →</a></p>
-  <div id="github-repos" class="grid"><div class="card card-reveal github-repo revealed" style="animation-delay:0ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/DualWeChat" target="_blank" rel="noopener">DualWeChat</a></h3><div class="repo-banner cat-tool">Tool</div><p class="repo-desc">macOS 微信双开 — 修改 Bundle Identifier 绕过单实例检测，一键安装，支持 5 种自定义图标配色</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="Shell"></span>Shell</span><span class="repo-stat"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"></path></svg> 6</span><span class="repo-stat"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75v-.878a2.25 2.25 0 111.5 0v.878a2.25 2.25 0 01-2.25 2.25h-1.5v2.128a2.251 2.251 0 11-1.5 0V8.5h-1.5A2.25 2.25 0 013.5 6.25v-.878a2.25 2.25 0 111.5 0zM5 3.25a.75.75 0 10-1.5 0 .75.75 0 001.5 0zm6.75.75a.75.75 0 100-1.5.75.75 0 000 1.5zM8 12.25a.75.75 0 100-1.5.75.75 0 000 1.5z"></path></svg> 1</span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:60ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/NiftiSpy" target="_blank" rel="noopener">NiftiSpy</a></h3><div class="repo-banner cat-extension">Extension</div><p class="repo-desc">High-performance NIfTI medical image viewer with streaming, Range requests, and WebWorker parsing</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="TypeScript"></span>TypeScript</span><span class="repo-stat"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"></path></svg> 1</span><span class="repo-stat ext-downloads" data-repo="NiftiSpy"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2.75 14A1.75 1.75 0 011 12.25v-2.5a.75.75 0 011.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 00.25-.25v-2.5a.75.75 0 011.5 0v2.5A1.75 1.75 0 0113.25 14H2.75zM7.25 7.689V2a.75.75 0 011.5 0v5.689l1.97-1.969a.749.749 0 011.275.326.749.749 0 01-.215.734l-3.25 3.25a.75.75 0 01-1.06 0l-3.25-3.25a.749.749 0 01.326-1.275.749.749 0 01.734.215L7.25 7.689z"></path></svg> <span class="dl-count">7.0K OpenVSX</span></span></div><div class="repo-topics"><span class="pill">nifti</span><span class="pill">medical-imaging</span><span class="pill">mri</span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:120ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/MatrixSpy" target="_blank" rel="noopener">MatrixSpy</a></h3><div class="repo-banner cat-extension">Extension</div><p class="repo-desc">A powerful VS Code extension for exploring, visualizing, and exporting MATLAB .mat files with image support and beautiful matrix visualization.</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="TypeScript"></span>TypeScript</span><span class="repo-stat"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"></path></svg> 1</span><span class="repo-stat ext-downloads" data-repo="MatrixSpy"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2.75 14A1.75 1.75 0 011 12.25v-2.5a.75.75 0 011.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 00.25-.25v-2.5a.75.75 0 011.5 0v2.5A1.75 1.75 0 0113.25 14H2.75zM7.25 7.689V2a.75.75 0 011.5 0v5.689l1.97-1.969a.749.749 0 011.275.326.749.749 0 01-.215.734l-3.25 3.25a.75.75 0 01-1.06 0l-3.25-3.25a.749.749 0 01.326-1.275.749.749 0 01.734.215L7.25 7.689z"></path></svg> <span class="dl-count">8.7K OpenVSX</span></span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:180ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/MaiwulanjiangMaiming.github.io" target="_blank" rel="noopener">MaiwulanjiangMaiming.github.io</a></h3><div class="repo-banner cat-website">Website</div><p class="repo-desc">My Website</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="HTML"></span>HTML</span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:240ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/GRI-contribution-graph" target="_blank" rel="noopener">GRI-contribution-graph</a></h3><div class="repo-banner cat-project">Project</div><p class="repo-desc">An animated MRI scan visualization of GitHub contribution graphs.</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="JavaScript"></span>JavaScript</span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:300ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/Project-Manager-X" target="_blank" rel="noopener">Project-Manager-X</a></h3><div class="repo-banner cat-extension">Extension</div><p class="repo-desc">A powerful VS Code extension for managing projects with tags, tasks, milestones, and lifecycle tracking.</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="TypeScript"></span>TypeScript</span><span class="repo-stat ext-downloads" data-repo="Project-Manager-X"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2.75 14A1.75 1.75 0 011 12.25v-2.5a.75.75 0 011.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 00.25-.25v-2.5a.75.75 0 011.5 0v2.5A1.75 1.75 0 0113.25 14H2.75zM7.25 7.689V2a.75.75 0 011.5 0v5.689l1.97-1.969a.749.749 0 011.275.326.749.749 0 01-.215.734l-3.25 3.25a.75.75 0 01-1.06 0l-3.25-3.25a.749.749 0 01.326-1.275.749.749 0 01.734.215L7.25 7.689z"></path></svg> <span class="dl-count">2.7K OpenVSX</span></span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:360ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/Cairn" target="_blank" rel="noopener">Cairn</a></h3><div class="repo-banner cat-project">Project</div><p class="repo-desc">No description provided</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="Swift"></span>Swift</span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:420ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/DualTrae" target="_blank" rel="noopener">DualTrae</a></h3><div class="repo-banner cat-tool">Tool</div><p class="repo-desc">Run multiple Trae instances on macOS with one click</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="Shell"></span>Shell</span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:480ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/academic-gantt" target="_blank" rel="noopener">academic-gantt</a></h3><div class="repo-banner cat-research">Research</div><p class="repo-desc">A zero-dependency, single-file HTML Gantt chart template for academic research proposals. Print-to-PDF ready, with 16:9 and 2.45:1 layouts for PPT embedding. (CC BY-NC 4.0)</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="HTML"></span>HTML</span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:540ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/EverydayMRI" target="_blank" rel="noopener">EverydayMRI</a></h3><div class="repo-banner cat-research">Research</div><p class="repo-desc">Daily MRI reading journal — 3 papers/day, 8-phase roadmap from MRI physics to non-Cartesian MRF and deep learning reconstruction. Deep reading notes with writing lessons.</p><div class="repo-meta"></div><div class="repo-topics"><span class="pill">mri</span><span class="pill">mrf</span><span class="pill">non-cartesian</span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:600ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/Desktop-Widget" target="_blank" rel="noopener">Desktop-Widget</a></h3><div class="repo-banner cat-project">Project</div><p class="repo-desc">A beautiful desktop todo widget for Übersicht on macOS with priority, due date, and section management support.</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="CoffeeScript"></span>CoffeeScript</span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:660ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/PET-Simulator-with-GEANT4" target="_blank" rel="noopener">PET-Simulator-with-GEANT4</a></h3><div class="repo-banner cat-project">Project</div><p class="repo-desc">Geant4-based PET scanner Monte Carlo simulation with cylindrical detector geometry, water phantom, and back-to-back 511 keV gamma ray source.</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="C++"></span>C++</span></div></div><div class="card card-reveal github-repo revealed" style="animation-delay:720ms"><h3><a href="https://github.com/MaiwulanjiangMaiming/QuickEvent" target="_blank" rel="noopener">QuickEvent</a></h3><div class="repo-banner cat-project">Project</div><p class="repo-desc">Generates ics file for calender apps.</p><div class="repo-meta"><span class="repo-lang"><span class="lang-dot" data-lang="Swift"></span>Swift</span></div></div></div>
+  <section class="editorial-section" aria-labelledby="repositories-heading">
+    <div class="project-heading" id="repositories">
+      <h2 id="repositories-heading">Repositories</h2>
+      <select id="repo-filter" aria-label="Filter repositories by category" aria-controls="github-repos" hidden></select>
+    </div>
+    <p class="editorial-meta" id="repos-status" role="status" hidden></p>
+    <p class="editorial-meta" id="contributions-status" role="status" hidden></p>
+    <ul class="editorial-list" id="github-repos"></ul>
+    <p class="repo-profile"><a class="editorial-link with-arrow" href="https://github.com/MaiwulanjiangMaiming" target="_blank" rel="noopener">More on GitHub</a></p>
+  </section>
 </main>
 <footer class="site-footer">
-  <div class="container">© <span id="year">2026</span> Maiwulanjiang Maiming
-    <div class="motto">"Everything negative, pressure, challenges, is all an opportunity for me to rise." - Kobe Bryant</div>
+  <div class="container">
+    <span class="motto">“Everything negative, pressure, challenges, is all an opportunity for me to rise.” — Kobe Bryant</span>
   </div>
 </footer>
-<script src="../js/site-v5.js?v=24"></script>
+<script src="../js/site-v5.js?v=39"></script>
+<script src="../js/search.js?v=6"></script>
+<script src="../gri/gri-core.js?v=bf381c76ef"></script>
+<script src="../gri/demo-core.js?v=4fa1ef2a85"></script>
 <script>
-(function(){
-  // ====== THEME CONFIGURATION ======
-  var THEMES = {
-    dark: {
-      accent: '#45e0d8', dim: '#5d7686',
-      sig: ['#122a1e','#1f5c3a','#2f9c5b','#46d07e','#86f2b0'],
-      gri: ['#1a3d38','#2a7a6e','#3db8a8','#5ce8d8','#a0f5ec'],
-      unacq: '#0d141b', bg: '#080c11', panelBg: '#0f1620', border: '#1e2b38',
-      text: '#cfeae4', textSecondary: '#9fc4bd',
-      cardBg: '#0b0f14', cardBorder: '#1e2b38', badgeBg: '#0f1f1c', badgeBorder: '#1a3d36',
-      shadow: '0 1px 3px rgba(0,0,0,0.2),0 8px 24px rgba(0,0,0,0.3)',
-      btnBg: '#0f1620', btnBorder: '#2a3b49', btnHoverBg: '#162233', btnHoverBorder: '#3a5063'
-    },
-    light: {
-      accent: '#0891b2', dim: '#94a3b8',
-      sig: ['#e2e8f0','#99f6e4','#5eead4','#2dd4bf','#14b8a6'],
-      gri: ['#ccfbf1','#99f6e4','#5eead4','#2dd4bf','#14b8a6'],
-      unacq: '#f1f5f9', bg: '#ffffff', panelBg: '#f8fafc', border: '#e2e8f0',
-      text: '#1e293b', textSecondary: '#64748b',
-      cardBg: '#ffffff', cardBorder: '#e8ecf1', badgeBg: '#f0fdfa', badgeBorder: '#ccfbf1',
-      shadow: '0 1px 3px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.04)',
-      btnBg: '#ffffff', btnBorder: '#d1d5db', btnHoverBg: '#f9fafb', btnHoverBorder: '#9ca3af'
-    }
-  };
+  const username = 'MaiwulanjiangMaiming';
+  renderGitHubRepos();
 
-  var currentTheme = 'dark';
-  var C = THEMES.dark;
-
-  // ====== DATA GENERATION ======
-  var WEEKS=52, DAYS=7;
-  function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-  var rnd=mul(20260531);
-
-  var counts=[], dates=[], kmag=[], grid=[], isGRI=[];
-  var today=new Date('2026-06-01');
-  for(var w=0;w<WEEKS;w++){
-    counts[w]=[]; dates[w]=[]; kmag[w]=[]; grid[w]=[]; isGRI[w]=[];
-    for(var d=0;d<DAYS;d++){
-      var r=rnd();
-      var c;
-      if(r<0.7) c=0;
-      else if(r<0.9) c=Math.floor((r-0.7)/0.2*3)+1;
-      else c=Math.floor((r-0.9)/0.1*5)+4;
-      counts[w][d]=c;
-      kmag[w][d]=c/20;
-      grid[w][d]=c===0?0:c<=3?1:c<=6?2:c<=10?3:4;
-      isGRI[w][d]=false;
-      var dayDate=new Date(today);
-      dayDate.setDate(today.getDate()-((51-w)*7+(6-d)));
-      dates[w][d]=dayDate.toISOString().split('T')[0];
-    }
-  }
-
-  var total=0;
-  for(var a=0;a<WEEKS;a++)for(var b=0;b<DAYS;b++)total+=counts[a][b];
-
-  // ====== MONTH LABELS ======
-  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  var monthLabels=[];
-  var seenMonths=new Set();
-  for(var w=0;w<dates.length;w++){
-    for(var d=0;d<7;d++){
-      if(!dates[w][d])continue;
-      var date=new Date(dates[w][d]);
-      var month=date.getMonth();
-      var day=date.getDate();
-      if(day<=7&&!seenMonths.has(month)){
-        seenMonths.add(month);
-        monthLabels.push({month:month, week:w, label:months[month]});
-      }
-    }
-  }
-
-  // ====== CANVAS SETUP ======
-  function dpr(cv,w,h){
-    var rr=window.devicePixelRatio||1;
-    cv.width=w*rr; cv.height=h*rr;
-    cv.style.width=w+'px'; cv.style.height=h+'px';
-    var x=cv.getContext('2d');
-    x.setTransform(rr,0,0,rr,0,0);
-    return x;
-  }
-  var MW=596, MH=93, LP=24, TP=16, P=10, CELL=8;
-  var mx=dpr(document.getElementById('gri-main'),MW,MH);
-  var KW=168, KH=96, kx=dpr(document.getElementById('gri-k'),KW,KH);
-  var EW=196, EH=96, ex=dpr(document.getElementById('gri-echo'),EW,EH);
-  var dayLab={1:'Mon',3:'Wed',5:'Fri'};
-
-  // ====== TOOLTIP ======
-  var tooltip=document.getElementById('gri-tooltip');
-  var canvasEl=document.getElementById('gri-main');
-
-  function showTooltip(e,w,d){
-    var count=counts[w][d];
-    var date=dates[w][d];
-    if(!date)return;
-    tooltip.innerHTML='<strong>'+count+'</strong> echo on <strong>'+date+'</strong>';
-    tooltip.style.opacity='1';
-    updateTooltipPos(e);
-  }
-  function hideTooltip(){tooltip.style.opacity='0';}
-  function updateTooltipPos(e){
-    tooltip.style.left=(e.clientX+10)+'px';
-    tooltip.style.top=(e.clientY-30)+'px';
-  }
-  canvasEl.addEventListener('mousemove',function(e){
-    var rect=canvasEl.getBoundingClientRect();
-    var x=e.clientX-rect.left;
-    var y=e.clientY-rect.top;
-    var w=Math.floor((x-LP)/P);
-    var d=Math.floor((y-TP)/P);
-    if(w>=0&&w<WEEKS&&d>=0&&d<DAYS&&dates[w][d]){
-      showTooltip(e,w,d);
-      canvasEl.style.cursor='pointer';
-    }else{hideTooltip();canvasEl.style.cursor='default';}
-  });
-  canvasEl.addEventListener('mouseleave',hideTooltip);
-
-  // ====== DRAWING FUNCTIONS ======
-  function rr(c,x,y,w,h,r){
-    c.beginPath();
-    c.moveTo(x+r,y);
-    c.arcTo(x+w,y,x+w,y+h,r);
-    c.arcTo(x+w,y+h,x,y+h,r);
-    c.arcTo(x,y+h,x,y,r);
-    c.arcTo(x,y,x+w,y,r);
-    c.closePath();
-  }
-
-  function drawMain(frac){
-    mx.clearRect(0,0,MW,MH);
-    var acq=frac*WEEKS;
-
-    // Month labels
-    mx.font='10px ui-monospace,monospace';
-    mx.textBaseline='alphabetic';
-    mx.fillStyle=C.dim;
-    for(var i=0;i<monthLabels.length;i++){
-      var m=monthLabels[i];
-      mx.fillText(m.label, LP+m.week*P, 11);
-    }
-
-    // Day labels
-    mx.textBaseline='middle';
-    for(var k in dayLab) mx.fillText(dayLab[k], 0, TP+(+k)*P+CELL/2);
-
-    // Cells
-    for(var w=0;w<WEEKS;w++){
-      for(var d=0;d<DAYS;d++){
-        var X=LP+w*P, Y=TP+d*P;
-        var level=grid[w][d];
-
-        if(acq>=w+1){
-          mx.fillStyle=C.sig[level];
-        }else{
-          mx.fillStyle=C.unacq;
-        }
-        rr(mx,X,Y,CELL,CELL,2);
-        mx.fill();
-      }
-    }
-
-    // Scan line
-    if(frac>0&&frac<1){
-      var sxp=LP+acq*P;
-      mx.save();
-      mx.strokeStyle=C.accent;
-      mx.lineWidth=1.5;
-      mx.shadowColor='rgba(69,224,216,0.35)';
-      mx.shadowBlur=6;
-      mx.beginPath();
-      mx.moveTo(sxp,TP-3);
-      mx.lineTo(sxp,TP+DAYS*P-2);
-      mx.stroke();
-      mx.restore();
-    }
-  }
-
-  function drawK(frac){
-    kx.clearRect(0,0,KW,KH);
-    var acq=frac*WEEKS;
-    var gx=8, gy=20, gw=KW-16, gh=KH-32;
-    var cw=gw/WEEKS, ch=gh/DAYS;
-
-    for(var w=0;w<WEEKS;w++){
-      var filled=acq>=w+1;
-      for(var d=0;d<DAYS;d++){
-        var v=filled?kmag[w][d]:0;
-        if(filled){
-          var gg=Math.round(30+v*215);
-          kx.fillStyle='rgb('+Math.round(v*110)+','+gg+','+Math.round(170+v*70)+')';
-        }else{
-          kx.fillStyle=C.unacq;
-        }
-        kx.fillRect(gx+w*cw, gy+d*ch, Math.max(cw-0.3,0.8), ch-0.5);
-      }
-    }
-    kx.fillStyle=C.dim;
-    kx.font='9px ui-monospace,monospace';
-    kx.fillText('PE → (weeks)', 8, KH-5);
-  }
-
-  function drawEcho(frac){
-    ex.clearRect(0,0,EW,EH);
-    var acq=frac*WEEKS;
-    var w=Math.min(WEEKS-1, Math.floor(acq));
-    var A=0;
-    for(var d=0;d<DAYS;d++) A+=kmag[w][d];
-    A=Math.min(1, A/2.2);
-
-    var x0=8, x1=EW-8, y0=22, y1=EH-14;
-    var cx=(x0+x1)/2, baseY=(y0+y1)/2+6;
-
-    ex.strokeStyle=C.echoGrid || '#27414f';
-    ex.setLineDash([3,3]);
-    ex.lineWidth=1;
-    ex.beginPath();
-    ex.moveTo(cx,y0);
-    ex.lineTo(cx,y1);
-    ex.stroke();
-    ex.setLineDash([]);
-
-    ex.fillStyle=C.dim;
-    ex.font='9px ui-monospace,monospace';
-    ex.fillText('TE', cx+3, y1);
-
-    var sig=14, freq=0.55;
-    var amp=(baseY-y0)*0.92*(0.14+0.86*A);
-    ex.strokeStyle=C.accent;
-    ex.lineWidth=1.4;
-    ex.beginPath();
-    for(var x=x0;x<=x1;x++){
-      var t=x-cx;
-      var env=Math.exp(-(t*t)/(2*sig*sig));
-      var y=baseY-amp*env*Math.cos(t*freq);
-      if(x===x0) ex.moveTo(x,y);
-      else ex.lineTo(x,y);
-    }
-    ex.stroke();
-  }
-
-  // ====== HUD ======
-  var statusEl=document.getElementById('gri-status');
-  var peEl=document.getElementById('gri-pe');
-  var trEl=document.getElementById('gri-tr');
-  var totalEl=document.getElementById('gri-total');
-
-  function calcSignal(pe){
-    var sig=0;
-    for(var w=0;w<pe&&w<WEEKS;w++)
-      for(var d=0;d<DAYS;d++)
-        sig+=counts[w][d];
-    return sig;
-  }
-
-  function setHUD(mode,pe){
-    statusEl.textContent=mode==='ACQ'?'ACQUIRING':(mode==='REC'?'RECON · iFFT':'SCAN COMPLETE');
-    statusEl.style.color=mode==='DONE'?C.gri[4]:(mode==='REC'?C.accent:C.accent);
-    peEl.textContent=pe+' / '+WEEKS;
-    trEl.textContent=pe+' wk';
-    var sig=calcSignal(pe);
-    totalEl.textContent=sig+' au';
-  }
-
-  // ====== ANIMATION LOOP ======
-  var SCAN=6000, RECON=900, DONE=2400;
-  var CYC=SCAN+RECON+DONE;
-  var acc=0, last=null, running=true;
-
-  function tick(ts){
-    if(last==null) last=ts;
-    if(running) acc+=ts-last;
-    last=ts;
-
-    var e=acc%CYC, frac, mode;
-    if(e<SCAN){frac=e/SCAN; mode='ACQ';}
-    else if(e<SCAN+RECON){frac=1; mode='REC';}
-    else{frac=1; mode='DONE';}
-
-    drawMain(frac);
-
-    if(mode==='REC'){
-      var p=(e-SCAN)/RECON;
-      var xp=LP+p*WEEKS*P;
-      mx.save();
-      mx.fillStyle='rgba(69,224,216,0.08)';
-      mx.fillRect(LP,TP-2,Math.max(0,xp-LP),DAYS*P);
-      mx.strokeStyle='rgba(69,224,216,0.6)';
-      mx.lineWidth=2;
-      mx.shadowColor='rgba(69,224,216,0.2)';
-      mx.shadowBlur=8;
-      mx.beginPath();
-      mx.moveTo(xp,TP-3);
-      mx.lineTo(xp,TP+DAYS*P-2);
-      mx.stroke();
-      mx.restore();
-    }
-
-    drawK(frac);
-    drawEcho(frac);
-
-    var pe=mode==='ACQ'?Math.min(WEEKS,Math.ceil(frac*WEEKS)):WEEKS;
-    setHUD(mode,pe);
-
-    requestAnimationFrame(tick);
-  }
-
-  // ====== CONTROLS ======
-  var playBtn=document.getElementById('gri-play');
-  function updPlay(){
-    var isPause=running;
-    var svg=isPause?
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>':
-      '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21"/></svg>';
-    playBtn.innerHTML=svg;
-  }
-  playBtn.onclick=function(){running=!running;updPlay();};
-  document.getElementById('gri-rescan').onclick=function(){acc=0;running=true;updPlay();};
-
-  requestAnimationFrame(tick);
-
-  // ====== THEME SWITCHING ======
-  function applyTheme(themeName){
-    currentTheme = themeName;
-    C = THEMES[themeName];
-
-    var card = document.getElementById('scanner-card');
-    var mainWrap = document.getElementById('main-wrap');
-    var hud = document.getElementById('hud-panel');
-    var badge = document.getElementById('hdr-badge');
-    var icon = document.getElementById('hdr-icon');
-    var title = document.getElementById('hdr-title');
-    var gri = document.getElementById('hdr-gri');
-    var kLabel = document.getElementById('k-label');
-    var eLabel = document.getElementById('e-label');
-    var play = document.getElementById('gri-play');
-    var rescan = document.getElementById('gri-rescan');
-    var tooltip = document.getElementById('gri-tooltip');
-
-    card.style.background = C.cardBg;
-    card.style.borderColor = C.cardBorder;
-    card.style.color = C.text;
-    card.style.boxShadow = C.shadow;
-
-    mainWrap.style.background = C.bg;
-    mainWrap.style.borderColor = C.border;
-
-    hud.style.background = C.panelBg;
-    hud.style.borderColor = C.border;
-    hud.style.color = C.dim;
-
-    badge.style.background = C.badgeBg;
-    badge.style.borderColor = C.badgeBorder;
-
-    icon.setAttribute('stroke', C.accent);
-    title.style.color = C.text;
-    gri.style.color = C.accent;
-
-    kLabel.style.color = C.dim;
-    eLabel.style.color = C.dim;
-
-    document.getElementById('gri-k').style.borderColor = C.border;
-    document.getElementById('gri-k').style.background = C.bg;
-    document.getElementById('gri-echo').style.borderColor = C.border;
-    document.getElementById('gri-echo').style.background = C.bg;
-
-    tooltip.style.background = themeName === 'dark' ? '#161b22' : '#f6f8fa';
-    tooltip.style.borderColor = themeName === 'dark' ? '#30363d' : '#d0d7de';
-    tooltip.style.color = C.text;
-
-    play.style.background = C.btnBg;
-    play.style.borderColor = C.btnBorder;
-    play.style.color = C.text;
-    play.setAttribute('onmouseover', "this.style.background='" + C.btnHoverBg + "';this.style.borderColor='" + C.btnHoverBorder + "'");
-    play.setAttribute('onmouseout', "this.style.background='" + C.btnBg + "';this.style.borderColor='" + C.btnBorder + "'");
-
-    rescan.style.background = C.btnBg;
-    rescan.style.borderColor = C.btnBorder;
-    rescan.style.color = C.text;
-    rescan.setAttribute('onmouseover', "this.style.background='" + C.btnHoverBg + "';this.style.borderColor='" + C.btnHoverBorder + "'");
-    rescan.setAttribute('onmouseout', "this.style.background='" + C.btnBg + "';this.style.borderColor='" + C.btnBorder + "'");
-
-    var chips = document.querySelectorAll('.param-chip');
-    chips.forEach(function(chip){
-      chip.style.background = C.panelBg;
-      chip.style.borderColor = C.border;
-      chip.style.color = C.textSecondary;
-    });
-    var vals = document.querySelectorAll('.param-val');
-    vals.forEach(function(v){ v.style.color = C.accent; });
-
-    peEl.style.color = C.text;
-    trEl.style.color = C.text;
-  }
-
-  function getTheme(){
-    var theme = document.documentElement.getAttribute('data-theme');
-    if(theme === 'light') return 'light';
-    if(theme === 'dark') return 'dark';
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  }
-
-  // Listen for theme changes
-  document.documentElement.addEventListener('themechange', function(){
-    applyTheme(getTheme());
-  });
-
-  var observer = new MutationObserver(function(mutations){
-    mutations.forEach(function(m){
-      if(m.attributeName === 'data-theme') applyTheme(getTheme());
-    });
-  });
-  observer.observe(document.documentElement, { attributes: true });
-
-  // Apply initial theme
-  setTimeout(function(){ applyTheme(getTheme()); }, 100);
-
-  // Fetch real GitHub contribution data
-  function loadRealContributionData(){
-    fetch('https://github-contributions-api.deno.dev/MaiwulanjiangMaiming.json')
-      .then(function(r){ return r.json(); })
-      .then(function(result){
-        if(!result.contributions) return;
-        var weeks = result.contributions;
-        var levelMap = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
-
-        // Reset arrays
-        for(var w = 0; w < WEEKS; w++){
-          for(var d = 0; d < DAYS; d++){
-            isGRI[w][d] = false;
-          }
-        }
-
-        for(var w = 0; w < weeks.length && w < 52; w++){
-          var days = weeks[w];
-          var maxCount = 1;
-          for(var d = 0; d < days.length; d++){
-            if(days[d].contributionCount > maxCount) maxCount = days[d].contributionCount;
-          }
-          for(var d = 0; d < 7; d++){
-            var day = days[d];
-            grid[w][d] = levelMap[day.contributionLevel] || 0;
-            counts[w][d] = day.contributionCount;
-            kmag[w][d] = maxCount > 0 ? day.contributionCount / maxCount : 0;
-            dates[w][d] = day.date;
-          }
-        }
-
-        // Recalculate total
-        total = 0;
-        for(var a = 0; a < WEEKS; a++) for(var b = 0; b < DAYS; b++) total += counts[a][b];
-
-        // Recalculate month labels
-        monthLabels = [];
-        seenMonths = new Set();
-        for(var w = 0; w < dates.length; w++){
-          for(var d = 0; d < 7; d++){
-            if(!dates[w][d]) continue;
-            var date = new Date(dates[w][d]);
-            var month = date.getMonth();
-            var day = date.getDate();
-            if(day <= 7 && !seenMonths.has(month)){
-              seenMonths.add(month);
-              monthLabels.push({month: month, week: w, label: months[month]});
-            }
-          }
-        }
-        acc = 0; running = true; updPlay();
-      })
-      .catch(function(err){
-        console.log('Contribution data fetch failed:', err);
+  (async function mountProjectScanner() {
+    const page = document.documentElement;
+    const label = document.getElementById('gri-source-label');
+    const swap = document.getElementById('gri-swap-source');
+    let scanner;
+    async function showCalendar(data) {
+      scanner = await GRIDemo.init({
+        container: '#gri-scanner',
+        theme: page.dataset.theme,
+        data,
+        username: data === 'phantom' ? 'GRI' : username,
+        protocol: scanner?.options.protocol || { sequence: 'fse' },
+        order: scanner?.options.order || 'centric',
       });
-  }
+      label.textContent = scanner.options.phantom ? 'GRI sample' : 'Public contributions for @' + username;
+      swap.textContent = scanner.options.phantom ? 'Scan @' + username : 'Show GRI sample';
+    }
 
-  loadRealContributionData();
-  renderGitHubRepos('MaiwulanjiangMaiming');
-})();
+    await showCalendar('phantom');
+    page.addEventListener('themechange', () => scanner.setTheme(page.dataset.theme));
+    swap.hidden = false;
+    swap.addEventListener('click', async () => {
+      if (swap.disabled) return;
+      swap.disabled = true;
+      label.textContent = 'Loading…';
+      try {
+        await showCalendar(scanner.options.phantom ? await GRI.fetchData(username) : 'phantom');
+      } catch {
+        label.textContent = 'Could not load @' + username + '. Showing the GRI sample.';
+      } finally {
+        swap.disabled = false;
+      }
+    });
+  })().catch(() => {
+    const link = document.createElement('a');
+    link.className = 'editorial-link';
+    link.href = 'gri-demo.html';
+    link.textContent = 'Open the GRI demo';
+    document.getElementById('gri-scanner').replaceChildren(link);
+  });
 </script>
-
-
 </body></html>

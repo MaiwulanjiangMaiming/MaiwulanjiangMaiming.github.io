@@ -1,0 +1,45 @@
+.publication-year {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: .75rem clamp(1.25rem, 3.5vw, 2.5rem);
+  padding-block: clamp(1.45rem, 3.5vw, 2.2rem);
+}
+
+.publication-year:first-child { padding-top: .1rem }
+
+.publication-year + .publication-year {
+  border-top: 1px solid var(--border);
+}
+
+.publication-year h2 {
+  margin: .15rem 0 0;
+  color: var(--muted);
+  font: 500 .87rem/1.5 var(--font-mono);
+  letter-spacing: 0;
+}
+
+.publication-year h2:target {
+  color: var(--text);
+}
+
+.publication-entry p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.publication-entry .publication-venue {
+  margin-top: .28rem;
+  font-style: italic;
+}
+
+.publication-entry .publication-abstract {
+  margin-top: .7rem;
+  color: var(--text);
+}
+
+@media (max-width: 660px) {
+  .publication-year {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .58rem;
+  }
+}

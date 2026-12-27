@@ -1,0 +1,274 @@
+.home-page :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.home-hero {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr) min(34%,17.4rem);
+  gap: 1rem;
+  padding-block: clamp(2.4rem,4vw,3.4rem) clamp(2rem,3vw,2.85rem);
+}
+
+.home-hero h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.8rem, 6.1vw, 4.45rem);
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.03;
+}
+
+.home-hero .accent-dot {
+  color: var(--accent);
+}
+
+.home-hero p {
+  max-width: 28rem;
+  margin: .9rem 0 .7rem;
+  color: var(--muted);
+  font-size: clamp(1.05rem, 1.6vw, 1.23rem);
+  line-height: 1.52;
+  text-wrap: balance;
+}
+
+.home-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.4rem clamp(2rem, 4.7vw, 3.5rem);
+}
+
+.home-details section {
+  min-width: 0;
+  padding-top: .95rem;
+  border-top: 1px solid var(--border);
+}
+
+.home-details h2 {
+  margin: 0 0 .7rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 2vw, 1.56rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.home-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .43em;
+  color: var(--text);
+}
+
+.home-details p {
+  margin: 0 0 .8rem;
+  color: var(--muted);
+  font-size: .95rem;
+  line-height: 1.52;
+}
+
+.home-interests { margin: 0 }
+.home-interests div { padding-block: 1.18rem }
+.home-interests div + div { border-top: 1px solid var(--border) }
+.home-interests div:first-child { padding-top: .2rem }
+.home-interests dt { color: var(--text); font-weight: 600 }
+.home-interests dd {
+  margin: .1rem 0 0;
+  color: var(--muted);
+  font-size: .96rem;
+  line-height: 1.56;
+  text-wrap: pretty;
+}
+.home-scan {
+  display: block;
+  padding: .75rem .8rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--muted);
+  font: .78rem/1.4 var(--font-body);
+}
+.home-scan-months:not([hidden]) { display: block; position: relative; height: 1.55rem }
+.home-scan-months span { position: absolute }
+.home-scan-key:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 3px;
+  margin-top: .5rem;
+}
+.home-scan-key i { width: 9px; height: 9px; border-radius: 2px }
+.home-scan-key i:first-child { margin-left: 3px }
+.home-scan-key i:last-child { margin-right: 3px }
+
+.home-scan :is(img, canvas):not([hidden]) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.home-feature-caption {
+  display: flex;
+  align-items: start;
+  gap: .65rem;
+  margin-top: .8rem;
+}
+
+.home-feature-caption p {
+  flex: 1;
+  margin: .12rem 0 0;
+  font-size: .93rem;
+}
+
+.home-scan-button {
+  flex: none;
+  min-height: 2rem;
+  padding: .18rem .5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: 500 .78rem/1.25 var(--font-body);
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.home-scan-button:hover {
+  background: var(--card-hover);
+  border-color: var(--accent);
+}
+
+@media (max-width: 660px) {
+  .home-hero h1 {
+    font-size: clamp(2.6rem, 10.8vw, 4.2rem);
+  }
+
+  .home-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-hero { grid-template-columns: minmax(0,1fr); gap: 1.35rem }
+  .home-interests div { padding-block: .85rem }
+
+  .home-scan-button {
+    min-height: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-page="home"] {
+    scroll-behavior: auto;
+  }
+}
+
+/* The same drawing stays visible at both scales. */
+.home-trajectory { margin: 0; min-width: 0 }
+.home-trajectory button, #diagram-viewer button {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.home-trajectory .diagram-open { position: relative; width: 100%; cursor: zoom-in }
+.home-trajectory svg, #diagram-viewer svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+.home-trajectory canvas, #diagram-viewer canvas { display: block; width: 100%; aspect-ratio: 7/5; height: auto }
+.diagram-expand {
+  position: absolute;
+  top: 0;
+  right: .35rem;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.diagram-open:is(:focus-visible,:hover) .diagram-expand { opacity: .9 }
+.home-trajectory .diagram-open, #diagram-viewer canvas {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.diagram-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  width: min(100%, 14rem);
+  margin: .35rem auto 0;
+  color: var(--muted);
+  font: 400 .85rem/1.3 var(--font-body);
+  text-align: center;
+}
+.diagram-controls button {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  transition: color .18s ease, background-color .18s ease;
+}
+.diagram-controls button svg { width: 1rem; height: 1rem }
+@media (hover: hover) {
+  .diagram-controls button:hover, #diagram-viewer button:hover {
+    background: var(--nav-highlight-fill);
+    color: var(--primary);
+  }
+}
+#diagram-viewer {
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+#diagram-viewer[open] { display: grid; place-items: center }
+#diagram-viewer::backdrop {
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(12px);
+  animation: fadeIn 250ms ease both;
+}
+#diagram-viewer .diagram-close {
+  position: absolute;
+  z-index: 1;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1.15rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+}
+#diagram-viewer .diagram-close svg { width: 1.5rem; height: 1.5rem }
+.diagram-content {
+  width: min(100%, 46rem, max(20rem, (100dvh - 13.5rem) * 1.4));
+  min-width: 0;
+  text-align: center;
+}
+.diagram-kind { font-size: .94rem; color: var(--muted); margin-bottom: 1rem }
+#diagram-viewer canvas { transform-origin: top left }
+.diagram-instruments { margin: 1rem auto 0; min-width: 0 }
+.diagram-instruments .diagram-controls { width: min(100%, 18rem); margin: auto; font-size: 1.12rem }
+.diagram-instruments .diagram-controls button { width: 2.75rem; height: 2.75rem }
+.diagram-instruments p { margin: .4rem auto; min-height: 3em; max-width: 49ch; line-height: 1.5; text-wrap: balance }
+#diagram-viewer :is(.diagram-kind,.diagram-instruments,.diagram-close) { animation: fadeIn 200ms ease 100ms both }
+#diagram-viewer.is-closing::backdrop,
+#diagram-viewer.is-closing :is(.diagram-kind,.diagram-instruments,.diagram-close) { animation: diagram-out 230ms ease both }
+@keyframes diagram-out { to { opacity: 0 } }
+@media (max-width: 820px) {
+  .home-trajectory .diagram-controls { font-size: .8rem }
+  .home-trajectory .diagram-controls button { width: 1.75rem }
+}
+@media (max-width: 660px) {
+  .home-trajectory { width: min(18rem, 100%); margin: auto }
+  .home-trajectory .diagram-controls { font-size: .89rem }
+  .home-trajectory .diagram-controls button { width: 2.75rem; height: 2.75rem }
+  .diagram-expand { opacity: .6 }
+  .diagram-instruments p { min-height: 4.5em }
+}

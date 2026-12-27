@@ -1,22 +1,327 @@
-function injectHeaderFooter(){var header=document.querySelector('header.site-header');var footer=document.querySelector('footer.site-footer');var isInPages=location.pathname.includes('/pages/');var prefix=isInPages?'../':'';var brandText='Under Achiever Hub';var navLinks=[{text:'Home',href:prefix+'index.html'},{text:'Publications',href:'papers.html'},{text:'Research',href:'research.html'},{text:'Projects',href:'projects.html'},{text:'Everyday MRI',href:'everyday.html'},{text:'Moments',href:'moments.html'},{text:'About me',href:'about.html'}];var motto='"Everything negative, pressure, challenges, is all an opportunity for me to rise." - Kobe Bryant';var toggleBtn='<button id="theme-toggle" aria-label="Toggle theme"><svg class="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><svg class="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>';var searchBtn='<button id="search-btn" aria-label="Search" onclick="openSearch()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>';if(!header){header=document.createElement('header');header.className='site-header';var navHtml='<nav class="nav">'+navLinks.map(function(l){return'<a href="'+l.href+'">'+l.text+'</a>'}).join('')+'</nav>';header.innerHTML='<div class="container"><div class="brand">'+brandText+'</div>'+navHtml+searchBtn+toggleBtn+'</div>';document.body.insertBefore(header,document.body.firstChild)}else{var existingNav=header.querySelector('.nav');if(existingNav&&!document.getElementById('theme-toggle')){existingNav.insertAdjacentHTML('afterend',searchBtn+toggleBtn)}}if(!footer){footer=document.createElement('footer');footer.className='site-footer';footer.innerHTML='<div class="container">© <span id="year"></span> Maiwulanjiang Maiming<div class="motto">'+motto+'</div></div>';document.body.appendChild(footer);if(!document.getElementById('year')){var yearEl=document.getElementById('year');if(yearEl)yearEl.textContent=new Date().getFullYear()}}}function setActiveNav(){var p=location.pathname.split('/').pop()||'index.html';document.querySelectorAll('.nav a').forEach(function(a){var h=a.getAttribute('href');if(h===p)a.classList.add('active')})}
 function dp(){return location.pathname.includes('/pages/')?'../':''}
 var EM_CB='?v=20260626c';
-function j(u){var url=u+(u.indexOf('?')===-1?EM_CB:'');return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).catch(function(err){console.error('Failed to load '+url+':',err);throw err})}
+
+// Reuse in-flight requests when the page and search need the same list.
+const dataRequests = new Map();
+function j(url) {
+  if (!dataRequests.has(url)) {
+    const request = fetch(url, {cache: 'no-cache'}).then(response => {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).catch(error => {
+      dataRequests.delete(url);
+      throw error;
+    });
+    dataRequests.set(url, request);
+  }
+  return dataRequests.get(url);
+}
+
+// Keep links stable when entries are inserted or sorted by date.
+function entryId(type, record) {
+  return type + '-' + (record.id || record.title.normalize('NFKD').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+}
+
+// A fragment requested before JSON arrives doesn't always acquire :target.
+function markEntry() {
+  document.querySelector('.linked-entry')?.classList.remove('linked-entry');
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.matches('.editorial-row, .editorial-gallery figure')) target.classList.add('linked-entry');
+  return target;
+}
+window.addEventListener('hashchange', markEntry);
+
+function revealEntry(container) {
+  const target = markEntry();
+  if (target && container.contains(target)) target.scrollIntoView({block: 'start', behavior: 'instant'});
+}
+
 function t(u){var url=u+(u.indexOf('?')===-1?EM_CB:'');return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).catch(function(err){console.error('Failed to load '+url+':',err);throw err})}
-function fmtDate(s){var d=new Date(s);return d.getFullYear()+"-"+(String(d.getMonth()+1).padStart(2,'0'))+"-"+(String(d.getDate()).padStart(2,'0'))}
-function cardHtml(title,meta,desc,href,idx){var delay=idx!==undefined?' style="animation-delay:'+((idx||0)*80)+'ms':'';return '<div class="card card-reveal"'+delay+'><h3><a href="'+href+'">'+title+'</a></h3><div class="muted">'+meta+'</div><p>'+desc+'</p></div>'}
-function sortByDateDesc(list){return (list||[]).slice().sort(function(a,b){var da=new Date(a.date||0).getTime();var db=new Date(b.date||0).getTime();return db-da})}
 function groupByYear(list){var g={};(list||[]).forEach(function(pa){var y=Number(pa.year||0);g[y]=(g[y]||[]);g[y].push(pa)});var years=Object.keys(g).map(function(x){return Number(x)}).sort(function(a,b){return b-a});return {years:years,groups:g}}
-function renderTimeline(years){var tl=document.getElementById('timeline');if(!tl)return;tl.innerHTML=years.map(function(y){return '<a href="#y-'+y+'">'+y+'</a>'}).join('')}
-function observeYearHeadings(years){var links=document.querySelectorAll('.timeline a');var map={};years.forEach(function(y){map['y-'+y]=Array.from(links).find(function(l){return l.getAttribute('href')==='#y-'+y})});var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var id=en.target.id;Object.values(map).forEach(function(l){if(l)l.classList.remove('active')});var L=map[id];if(L)L.classList.add('active')}})},{rootMargin:'-40% 0px -50% 0px',threshold:0.01});years.forEach(function(y){var el=document.getElementById('y-'+y);if(el)io.observe(el)})}
-function setupScrollReveal(){var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('revealed');observer.unobserve(entry.target)}})},{rootMargin:'0px 0px -50px 0px',threshold:0.1});document.querySelectorAll('.card-reveal, .research-item, .project-line, .cv-card').forEach(function(el){observer.observe(el)})}
-function setupViewTransitions(){}
-function ensureLightbox(){if(document.querySelector('.lightbox'))return;var d=document.createElement('div');d.className='lightbox';d.innerHTML='<img>';d.addEventListener('click',function(){d.classList.remove('open')});document.body.appendChild(d)}
-function bindLightbox(sel){ensureLightbox();var d=document.querySelector('.lightbox');document.querySelectorAll(sel).forEach(function(img){img.addEventListener('click',function(){d.querySelector('img').src=img.src;d.classList.add('open')})})}
+function renderTimeline(years) {
+  var timeline = document.getElementById('timeline');
+  if (!timeline) return;
+  timeline.hidden = years.length === 0;
+  timeline.innerHTML = years.map(function(year) {
+    return '<a href="#y-' + year + '">' + year + '</a>';
+  }).join('');
+}
+
+function observeYearHeadings() {
+  var links = Array.from(document.querySelectorAll('.publication-years a'));
+  if (!links.length) return;
+
+  function selectYear(hash) {
+    links.forEach(function(link) {
+      var active = link.hash === hash;
+      link.classList.toggle('active', active);
+      if (active) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function syncYearFromHash() {
+    var group = document.getElementById(location.hash.slice(1))?.closest('.publication-year');
+    var selected = links.find(function(link) { return link.hash === '#' + group?.getAttribute('aria-labelledby'); });
+    selectYear(selected ? selected.hash : links[0].hash);
+  }
+
+  syncYearFromHash();
+  window.addEventListener('hashchange', syncYearFromHash);
+
+  var observer = new IntersectionObserver(function(entries) {
+    if (links.some(function(link) { return link.hash === location.hash; })) return;
+    var visible = entries.find(function(entry) { return entry.isIntersecting; });
+    if (visible) selectYear('#' + visible.target.id);
+  }, { rootMargin: '-40% 0px -50% 0px', threshold: .01 });
+
+  links.forEach(function(link) {
+    var heading = document.getElementById(link.hash.slice(1));
+    if (heading) observer.observe(heading);
+  });
+}
+function ensureLightbox(gallery) {
+  if (document.querySelector('dialog.editorial-lightbox')) return;
+
+  var dialog = makeEditorialElement('dialog', 'editorial-lightbox');
+  dialog.setAttribute('aria-label', 'Photo viewer');
+  dialog.innerHTML = `
+    <button type="button" class="editorial-lightbox-close" aria-label="Close photo viewer" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>
+    </button>
+    <figure>
+      <img alt="" draggable="false">
+      <figcaption>
+        <button type="button" aria-label="Previous photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <span role="status" aria-atomic="true"><span></span><small></small></span>
+        <button type="button" aria-label="Next photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </figcaption>
+    </figure>`;
+  var image = dialog.querySelector('img');
+  var caption = dialog.querySelector('[role="status"] span');
+  var count = dialog.querySelector('small');
+  var controls = dialog.querySelectorAll('figcaption button');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let photos, current, zoom;
+  let closing = false;
+
+  function showPhoto(index) {
+    if (closing) return;
+    photos[current]?.classList.remove('in-viewer');
+    current = (index + photos.length) % photos.length;
+    photos[current].classList.add('in-viewer');
+    var thumbnail = photos[current].querySelector('img');
+    var label = photos[current].parentElement.querySelector('figcaption');
+    image.src = thumbnail.currentSrc || thumbnail.src;
+    caption.textContent = label ? label.textContent : '';
+    count.textContent = (current + 1) + ' / ' + photos.length;
+  }
+
+  // Account for object-fit: contain in the viewer and cover on the grid.
+  // Scale uniformly and crop any overhang instead of stretching the photo.
+  function thumbnailFrame(thumb, box) {
+    const ratio = image.naturalWidth && image.naturalHeight ? image.naturalWidth / image.naturalHeight : 1.5;
+    const width = Math.min(box.width, box.height * ratio);
+    const scale = Math.max(thumb.width / width, thumb.height * ratio / width);
+    const x = thumb.left - box.left + (thumb.width - box.width) / 2;
+    const y = thumb.top - box.top + (thumb.height - box.height) / 2;
+    const cropX = Math.max(0, (box.width - thumb.width / scale) / 2);
+    const cropY = Math.max(0, (box.height - thumb.height / scale) / 2);
+    return {
+      transform: 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')',
+      clipPath: 'inset(' + cropY + 'px ' + cropX + 'px round ' + (.4 / scale) + 'rem)'
+    };
+  }
+
+  function finishClose() {
+    photos[current].classList.remove('in-viewer');
+    dialog.close();
+    photos[current].focus({preventScroll: true});
+    closing = false;
+  }
+
+  function animatePhoto(exit) {
+    const target = photos[current];
+    if (exit) {
+      const bounds = target.getBoundingClientRect();
+      const header = document.querySelector('.site-header');
+      const top = header ? header.getBoundingClientRect().bottom : 0;
+      if (bounds.bottom <= top || bounds.top >= window.innerHeight) {
+        target.scrollIntoView({block: 'center', behavior: 'instant'});
+      }
+    }
+    // Escape during the opening motion should reverse from the current frame.
+    let expanded = {transform: 'none', clipPath: 'inset(0px 0px round .4rem)'};
+    if (zoom) {
+      const style = getComputedStyle(image);
+      expanded = {transform: style.transform, clipPath: style.clipPath};
+      zoom.cancel();
+      zoom = null;
+    }
+    const thumb = target.getBoundingClientRect();
+    const box = image.getBoundingClientRect();
+    dialog.classList.toggle('viewer-visible', !exit);
+    if (reduced.matches || !image.animate || !thumb.width || !thumb.height || !box.width || !box.height) {
+      if (exit) finishClose();
+      return;
+    }
+    const small = thumbnailFrame(thumb, box);
+    zoom = image.animate(exit ? [expanded, small] : [small, expanded], {
+      duration: exit ? 275 : 345,
+      fill: 'both',
+      easing: exit ? 'cubic-bezier(.32,0,.2,1)' : 'cubic-bezier(.2,.78,.22,1)'
+    });
+    zoom.onfinish = function(event) {
+      if (event.target !== zoom) return;
+      zoom.cancel();
+      zoom = null;
+      if (exit) finishClose();
+    };
+  }
+
+  function closePhoto() {
+    if (closing || !dialog.open) return;
+    closing = true;
+    animatePhoto(true);
+  }
+
+  gallery.addEventListener('click', function(event) {
+    var button = event.target.closest('.editorial-photo');
+    if (!button || dialog.open) return;
+    photos = Array.from(gallery.querySelectorAll('.editorial-photo'));
+    controls.forEach(function(control) { control.hidden = photos.length < 2; });
+    showPhoto(photos.indexOf(button));
+    dialog.showModal();
+    animatePhoto(false);
+  });
+
+  dialog.querySelector('.editorial-lightbox-close').addEventListener('click', closePhoto);
+  dialog.addEventListener('cancel', function(event) {
+    event.preventDefault();
+    closePhoto();
+  });
+  dialog.addEventListener('click', function(event) {
+    if (event.target === dialog) closePhoto();
+  });
+  controls[0].addEventListener('click', function() { showPhoto(current - 1); });
+  controls[1].addEventListener('click', function() { showPhoto(current + 1); });
+  dialog.addEventListener('keydown', function(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showPhoto(current + (event.key === 'ArrowRight' ? 1 : -1));
+  });
+
+  var start;
+  image.addEventListener('touchstart', function(event) {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, {passive: true});
+  image.addEventListener('touchend', function(event) {
+    if (!start) return;
+    var dx = event.changedTouches[0].clientX - start.clientX;
+    var dy = event.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) showPhoto(current + (dx < 0 ? 1 : -1));
+  }, {passive: true});
+  document.body.append(dialog);
+}
 function sanitizeSup(s){if(!s)return '';return s.replace(/^\s*(Supervisor(s)?\s*:\s*)/i,'').trim()}
-function shortenSentences(s,n){if(!s)return '';var txt=s.replace(/\s+/g,' ').trim();var parts=txt.split(/[。.!?]+\s*/).filter(Boolean);return parts.slice(0,n).join('. ')+ (parts.length>n?'.':'' )}
-function renderHome(){Promise.all([j(dp()+'data/projects.json'),j(dp()+'data/papers.json')]).then(function(arr){var projects=arr[0].slice(0,3).map(function(pr,i){return cardHtml(pr.name,(pr.tech||[]).join(', '),pr.summary,pr.link||'#',i)}).join('');var lpr=document.getElementById('latest-projects');if(lpr)lpr.innerHTML=projects;var papers=arr[1].slice(0,3).map(function(pa,i){var meta=(pa.authors||[]).join(', ')+' · '+pa.venue+' · '+pa.year;var h=pa.pdf||pa.link||'#';return cardHtml(pa.title,meta,pa.abstract||'',h,i)}).join('');var lpa=document.getElementById('latest-papers');if(lpa)lpa.innerHTML=papers;setupScrollReveal()}).catch(function(err){console.error('Error loading home data:',err)})}
-function renderPapers(){var el=document.getElementById('papers');if(el)el.innerHTML='<div class="loading"><span class="loading-spinner"></span>Loading publications...</div>';j(dp()+'data/papers.json').then(function(list){var gb=groupByYear(list);renderTimeline(gb.years);var html=gb.years.map(function(y){var items=gb.groups[y].map(function(pa,i){var l=pa.pdf||pa.link||'#';var meta=(pa.authors||[]).join(', ')+' · '+pa.venue+' · '+pa.year;return '<div class="card card-reveal" style="animation-delay:'+(i*60)+'ms"><h3><a href="'+l+'" target="_blank">'+pa.title+'</a></h3><div>'+meta+'</div><p>'+ (pa.abstract||'') +'</p></div>'}).join('');return '<h2 class="year-heading" id="y-'+y+'">'+y+'</h2>'+items}).join('');if(el)el.innerHTML=html;observeYearHeadings(gb.years);setupScrollReveal()}).catch(function(err){if(el)el.innerHTML='<p class="muted">Failed to load publications. Please try again later.</p>'})}
+function publicationEntry(paper) {
+  var entry = document.createElement('li');
+  entry.className = 'editorial-row publication-entry';
+  entry.id = entryId('paper', paper);
+  var title = document.createElement('h3');
+  var href = [paper.pdf, paper.link].find(function(url) {
+    return typeof url === 'string' && url.trim() && url.trim() !== '#';
+  });
+
+  if (href) {
+    var link = document.createElement('a');
+    link.href = href;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = paper.title;
+    title.append(link);
+  } else {
+    title.textContent = paper.title;
+  }
+  entry.append(title);
+
+  if (paper.authors?.length) {
+    // Older JSON exports sometimes split a surname and its initials at the comma.
+    const authors = [];
+    for (const part of [].concat(paper.authors)) {
+      if (authors.length && /^(?:[A-Z]\. ?)+$/.test(part)) {
+        authors[authors.length - 1] += ', ' + part;
+      } else {
+        authors.push(part);
+      }
+    }
+    const credit = makeEditorialElement('p', 'publication-authors');
+    authors.forEach((name, index) => {
+      if (index) credit.append(', ');
+      credit.append(makeEditorialElement('span', '', name.replace(/, /g, ',\u00a0')));
+    });
+    entry.append(credit);
+  }
+  [
+    ['publication-venue', paper.venue],
+    ['publication-abstract', paper.abstract]
+  ].forEach(function(detail) {
+    if (!detail[1]) return;
+    var text = document.createElement('p');
+    text.className = detail[0];
+    text.textContent = detail[1];
+    entry.append(text);
+  });
+
+  return entry;
+}
+
+function renderPapers() {
+  var papers = document.getElementById('papers');
+  if (!papers) return;
+  papers.innerHTML = '<div class="loading"><span class="loading-spinner"></span>Loading publications...</div>';
+
+  return j(dp() + 'data/papers.json').then(function(list) {
+    var grouped = groupByYear(list);
+    renderTimeline(grouped.years);
+    if (!grouped.years.length) {
+      papers.innerHTML = '<p class="muted">No publications listed yet.</p>';
+      return;
+    }
+
+    var groups = grouped.years.map(function(year) {
+      var section = document.createElement('section');
+      section.className = 'publication-year';
+      var heading = document.createElement('h2');
+      heading.id = 'y-' + year;
+      heading.textContent = year;
+      section.setAttribute('aria-labelledby', heading.id);
+      var entries = document.createElement('ul');
+      entries.className = 'editorial-list';
+      grouped.groups[year].forEach(function(paper) {
+        entries.append(publicationEntry(paper));
+      });
+      section.append(heading, entries);
+      return section;
+    });
+    papers.replaceChildren.apply(papers, groups);
+    observeYearHeadings();
+
+    revealEntry(papers);
+  }).catch(function() {
+    papers.innerHTML = '<p class="muted">Failed to load publications. Please try again later.</p>';
+  });
+}
 /* ===== Everyday MRI (reads from the EverydayMRI GitHub repo via jsDelivr) ===== */
 var EM_BASE='https://cdn.jsdelivr.net/gh/MaiwulanjiangMaiming/EverydayMRI@main/';
 var EM_BASE_RAW='https://raw.githubusercontent.com/MaiwulanjiangMaiming/EverydayMRI/main/';
@@ -31,276 +336,484 @@ function emFetchJson(){
   return j(EM_BASE+'index.json').catch(function(){return j(EM_BASE_RAW+'index.json').catch(function(){return j(dp()+'data/everyday.json')})});
 }
 function emFetchText(u){return t(u).catch(function(){return t(u.replace(EM_BASE,EM_BASE_RAW))})}
-function renderEveryday(){
-  var wrap=document.getElementById('everyday');if(!wrap)return;
-  wrap.innerHTML='<div class="loading"><span class="loading-spinner"></span>Loading roadmap…</div>';
-  emFetchJson().then(function(data){
-    var phases=data.phases||[];
-    var total=0,doneN=0;
-    phases.forEach(function(p){(p.papers||[]).forEach(function(x){total++;if(x.status==='done')doneN++})});
-    var pct=total?Math.round(doneN/total*100):0;
-    var tl=document.getElementById('timeline');
-    if(tl)tl.innerHTML=phases.map(function(p){
-      var n=(p.papers||[]).length;
-      var dn=(p.papers||[]).filter(function(x){return x.status==='done'}).length;
-      return '<a href="#'+p.id+'" data-phase="'+p.id+'"><span class="em-tl-id">'+p.id+'</span><span class="em-tl-count">'+dn+'/'+n+'</span></a>'
-    }).join('');
-    var stats='<div class="em-stats card"><div class="em-progress-wrap"><div class="em-progress-bar"><div class="em-progress-fill" style="width:'+pct+'%"></div></div><div class="em-progress-text"><strong>'+doneN+'</strong> / '+total+' papers read · <strong>'+pct+'%</strong></div></div><div class="em-actions"><a class="pill" href="'+(data.repo||'#')+'" target="_blank" rel="noopener">GitHub Repo ↗</a><a class="pill" href="'+EM_BASE+'roadmap.md" target="_blank" rel="noopener">Full Roadmap ↗</a></div></div>';
-    var body=phases.map(function(p){
-      var cards=(p.papers||[]).map(function(pa,i){
-        var st=pa.status==='done'?'em-done':(pa.status==='reading'?'em-reading':'em-planned');
-        var stBadge='<span class="pill '+st+'">'+pa.status+'</span>';
-        var meta=pa.authors+(pa.year?(' · '+pa.year):'')+' · '+pa.venue;
-        var doiHtml=pa.doi?'<a class="em-doi-link" href="https://doi.org/'+pa.doi+'" target="_blank" rel="noopener">Paper ↗</a>':'';
-        var titleHtml=(pa.note&&pa.status==='done')?'<a href="#" data-note="'+pa.note+'" class="em-note-link">'+pa.title+'</a>':'<span>'+pa.title+'</span>';
-        return '<div class="card card-reveal em-paper" style="animation-delay:'+(i*40)+'ms"><div class="em-paper-head"><span class="em-id">'+pa.id+'</span>'+stBadge+doiHtml+'</div><h3>'+titleHtml+'</h3><div class="muted em-meta">'+meta+'</div></div>'
-      }).join('');
-      var focus=p.focus?'<span class="pill em-focus">focus</span>':'';
-      return '<section class="em-phase"><h2 class="year-heading" id="'+p.id+'">'+p.id+' · '+p.title+' '+focus+'</h2><p class="muted em-goal">'+(p.goal||'')+'</p><div class="list">'+cards+'</div></section>'
-    }).join('');
-    wrap.innerHTML=stats+body;
-    setupScrollReveal();
+function makeEditorialElement(tag, className, content) {
+  var element = document.createElement(tag);
+  if (className) element.className = className;
+  if (content != null) element.textContent = content;
+  return element;
+}
+
+function renderEveryday() {
+  var wrap = document.getElementById('everyday');
+  var index = document.getElementById('timeline');
+  var stats = document.getElementById('reading-stats');
+  if (!wrap) return;
+  wrap.innerHTML = '<p class="editorial-meta" role="status">Loading the reading list…</p>';
+  if (index) {
+    index.hidden = true;
+    index.replaceChildren();
+  }
+
+  return emFetchJson().then(function(data) {
+    var repo = 'https://github.com/MaiwulanjiangMaiming/EverydayMRI';
+    var total = 0;
+    var completed = 0;
+    var phaseLinks = [];
+    var phaseSections = (data.phases || []).map(function(phase) {
+      var papers = phase.papers || [];
+      var read = papers.filter(function(paper) { return paper.status === 'done'; }).length;
+      total += papers.length;
+      completed += read;
+
+      var jump = makeEditorialElement('a');
+      jump.href = '#' + phase.id;
+      jump.title = phase.title + ' · ' + read + ' of ' + papers.length + ' papers read';
+      jump.setAttribute('aria-label', phase.id + ' · ' + jump.title);
+      jump.append(makeEditorialElement('span', 'em-tl-id', phase.id), makeEditorialElement('span', 'em-tl-count', papers.length));
+      phaseLinks.push(jump);
+
+      var section = makeEditorialElement('section', 'editorial-section em-phase');
+      var heading = makeEditorialElement('h2', 'year-heading', phase.id + ' · ' + phase.title);
+      heading.id = phase.id;
+      if (phase.focus) heading.append(' ', makeEditorialElement('span', 'em-status em-focus', 'focus'));
+      section.setAttribute('aria-labelledby', heading.id);
+      section.append(heading);
+      if (phase.goal) section.append(makeEditorialElement('p', 'editorial-meta em-goal', phase.goal));
+
+      var entries = makeEditorialElement('ul', 'editorial-list');
+      papers.forEach(function(paper) {
+        var row = makeEditorialElement('li', 'editorial-row em-paper');
+        if (paper.id) row.id = paper.id;
+        var copy = makeEditorialElement('div', 'em-paper-copy');
+        var title = makeEditorialElement('h3', '', paper.title);
+        var meta = [paper.authors, paper.year, paper.venue].filter(Boolean).join(' · ');
+        if (paper.note && paper.status === 'done') {
+          var note = makeEditorialElement('a', 'em-note-link', paper.title);
+          note.href = repo + '/blob/main/' + paper.note;
+          note.setAttribute('aria-haspopup', 'dialog');
+          note.setAttribute('aria-label', 'Read notes for ' + paper.title);
+          note.dataset.note = paper.note;
+          title.replaceChildren(note);
+        }
+        copy.append(title);
+        if (meta) copy.append(makeEditorialElement('p', 'editorial-meta em-meta', meta));
+
+        var links = makeEditorialElement('div', 'em-paper-links');
+        if (paper.id) links.append(makeEditorialElement('span', 'em-id', paper.id));
+        if (paper.status && paper.status !== 'planned') {
+          links.append(makeEditorialElement('span', 'em-status', paper.status));
+        }
+        if (paper.doi) {
+          var doi = makeEditorialElement('a', 'em-doi-link with-arrow', 'Paper');
+          doi.href = 'https://doi.org/' + paper.doi;
+          doi.setAttribute('aria-label', 'Paper · ' + paper.title + ' (opens in a new tab)');
+          doi.target = '_blank';
+          doi.rel = 'noopener';
+          links.append(doi);
+        }
+        row.append(copy, links);
+        entries.append(row);
+      });
+      section.append(entries);
+      return section;
+    });
+
+    var progress = makeEditorialElement('span', 'em-progress-text', completed + ' of ' + total + ' papers read');
+    if (completed) {
+      var bar = makeEditorialElement('progress', 'em-progress-bar');
+      bar.max = total;
+      bar.value = completed;
+      bar.setAttribute('aria-label', 'Reading progress');
+      progress.append(bar);
+    }
+    var actions = makeEditorialElement('div', 'em-actions');
+    [['GitHub', repo], ['Roadmap', repo + '/blob/main/roadmap.md']].forEach(function(item) {
+      var link = makeEditorialElement('a', 'editorial-link with-arrow', item[0]);
+      link.href = item[1];
+      link.target = '_blank';
+      link.rel = 'noopener';
+      actions.append(link);
+    });
+    stats.replaceChildren(progress, actions);
+    stats.hidden = false;
+    wrap.replaceChildren(...phaseSections);
+    if (index) {
+      index.replaceChildren(...phaseLinks);
+      index.hidden = !phaseLinks.length;
+    }
+
     bindNoteLinks();
-    observePhaseHeadings(phases);
-  }).catch(function(err){
-    wrap.innerHTML='<p class="muted">Failed to load the roadmap. The EverydayMRI repo may still be private or unpublished.</p>'
-  })
+    revealEntry(wrap);
+    observePhaseHeadings();
+  }, function() {
+    wrap.innerHTML = '<p role="alert" class="editorial-meta">Couldn’t load the reading list. <button type="button" class="em-retry">Try again</button></p>';
+    wrap.querySelector('button').addEventListener('click', renderEveryday);
+    if (index) index.hidden = true;
+  });
 }
-function observePhaseHeadings(phases){
-  var links=document.querySelectorAll('.timeline a');
-  var map={};
-  phases.forEach(function(p){map[p.id]=Array.from(links).find(function(l){return l.getAttribute('href')==='#'+p.id})});
-  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var id=en.target.id;Object.values(map).forEach(function(l){if(l)l.classList.remove('active')});var L=map[id];if(L)L.classList.add('active')}})},{rootMargin:'-40% 0px -50% 0px',threshold:0.01});
-  phases.forEach(function(p){var el=document.getElementById(p.id);if(el)io.observe(el)})
+
+function observePhaseHeadings() {
+  var index = document.querySelector('.everyday-index');
+  if (!index || !index.children.length) return;
+  var sections = document.querySelectorAll('.em-phase');
+  var narrow = window.matchMedia('(max-width: 660px)');
+  var active;
+  var frame;
+
+  function update() {
+    frame = null;
+    // The phase index sits next to the text on desktop and above it on phones.
+    var bounds = index.getBoundingClientRect();
+    var line = (narrow.matches ? bounds.bottom : bounds.top) + 24;
+    var next = index.firstElementChild;
+    for (var i = 1; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top > line) break;
+      next = index.children[i];
+    }
+    if (active === next) return;
+    if (active) active.removeAttribute('aria-current');
+    active = next;
+    active.setAttribute('aria-current', 'location');
+    if (index.scrollHeight > index.clientHeight) {
+      var item = active.getBoundingClientRect();
+      if (item.bottom > bounds.bottom) index.scrollTop += item.bottom - bounds.bottom;
+      if (item.top < bounds.top) index.scrollTop -= bounds.top - item.top;
+    }
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+  update();
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
 }
-function ensureReader(){if(document.getElementById('em-reader'))return;var d=document.createElement('div');d.id='em-reader';d.className='em-reader';d.innerHTML='<div class="em-reader-inner"><button class="em-reader-close" aria-label="Close reader">×</button><article class="em-reader-body" id="em-reader-body"></article></div>';d.addEventListener('click',function(e){if(e.target===d||e.target.classList.contains('em-reader-close')){d.classList.remove('open');document.body.style.overflow=''}});document.body.appendChild(d)}
-function openNote(rel){
-  ensureReader();
-  var body=document.getElementById('em-reader-body');
-  body.innerHTML='<div class="loading"><span class="loading-spinner"></span>Loading note…</div>';
-  var r=document.getElementById('em-reader');r.classList.add('open');document.body.style.overflow='hidden';
-  emFetchText(EM_BASE+rel).then(function(md){
-    var html=window.marked?(marked.parse?marked.parse(md):marked(md)):'<pre>'+md+'</pre>';
-    body.innerHTML=html
-  }).catch(function(){body.innerHTML='<p class="muted">Failed to load this note.</p>'})
+
+function openNote(link) {
+  var reader = makeEditorialElement('dialog', 'em-reader');
+  reader.setAttribute('aria-label', 'Notes on ' + link.textContent);
+  var toolbar = makeEditorialElement('div', 'em-reader-toolbar');
+  var source = makeEditorialElement('a', 'editorial-link with-arrow', 'View on GitHub');
+  source.href = link.href;
+  source.target = '_blank';
+  source.rel = 'noopener';
+  var close = makeEditorialElement('button', 'em-reader-close', 'Close');
+  close.type = 'button';
+  close.autofocus = true;
+  toolbar.append(source, close);
+  var body = makeEditorialElement('article', 'em-reader-body');
+  body.tabIndex = 0;
+  reader.append(toolbar, body);
+  document.body.append(reader);
+  close.addEventListener('click', function() { reader.close(); });
+  reader.addEventListener('click', function(event) {
+    if (event.target === reader) reader.close();
+  });
+  reader.addEventListener('close', function() { reader.remove(); });
+  reader.showModal();
+
+  function load() {
+    body.innerHTML = '<p role="status" class="editorial-meta">Loading note…</p>';
+    emFetchText(EM_BASE + link.dataset.note).then(function(md) {
+      if (!reader.open) return;
+      var text = md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+      if (!window.marked || !window.marked.parse) {
+        body.replaceChildren(makeEditorialElement('pre', 'em-plain-note', text));
+        return;
+      }
+      // Only insert formatting and safe links from externally hosted Markdown.
+      var template = document.createElement('template');
+      template.innerHTML = window.marked.parse(text);
+      template.content.querySelectorAll('*').forEach(function(node) {
+        if (!/^(H[1-6]|P|BR|HR|STRONG|EM|DEL|CODE|PRE|UL|OL|LI|BLOCKQUOTE|TABLE|THEAD|TBODY|TR|TH|TD|A|IMG|SUP|SUB)$/.test(node.tagName)) {
+          node.remove();
+          return;
+        }
+        var attr = node.tagName === 'IMG' ? 'src' : 'href';
+        var path = node.getAttribute(attr);
+        var alt = node.getAttribute('alt');
+        node.getAttributeNames().forEach(function(name) { node.removeAttribute(name); });
+        if (node.tagName === 'IMG') node.alt = alt || '';
+        if (path && (node.tagName === 'A' || node.tagName === 'IMG')) {
+          var url = new URL(path, node.tagName === 'IMG' ? EM_BASE + link.dataset.note : link.href);
+          if (url.protocol === 'https:') node.setAttribute(attr, url.href);
+        }
+      });
+      body.replaceChildren(template.content);
+    }).catch(function() {
+      if (!reader.open) return;
+      body.innerHTML = '<p role="alert">Couldn’t load this note. <button type="button" class="em-retry">Try again</button></p>';
+      body.querySelector('button').addEventListener('click', load);
+    });
+  }
+  load();
 }
-function bindNoteLinks(){document.querySelectorAll('.em-note-link').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();openNote(a.getAttribute('data-note'))})})}
+
+function bindNoteLinks() {
+  document.querySelectorAll('.em-note-link').forEach(function(link) {
+    link.addEventListener('click', function(event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openNote(link);
+    });
+  });
+}
 function extractYear(s){var m=(s||'').match(/\b(20\d{2}|19\d{2})\b/);return m?parseInt(m[1],10):0}
-function renderResearch(){var el=document.getElementById('research');if(el)el.innerHTML='<div class="loading"><span class="loading-spinner"></span>Loading research...</div>';j(dp()+'data/research.json').then(function(list){var sorted=(list||[]).slice().sort(function(a,b){return extractYear(b.period)-extractYear(a.period)});var html=sorted.map(function(r,i){var sup=sanitizeSup(r.supervisors);var summary=shortenSentences(r.summary||'',2);var line1='<div class="meta-line"><span class="label">Institution</span><span class="value">'+r.institution+'</span><span class="label">Location</span><span class="value">'+r.location+'</span></div>';var line2='<div class="meta-line"><span class="label">Period</span><span class="value">'+r.period+'</span>'+ (sup?'<span class="label">Supervisors</span><span class="value"><em>'+sup+'</em></span>':'') +'</div>';return '<div class="research-item card-reveal" style="animation-delay:'+(i*80)+'ms"><h3>'+r.title+'</h3>'+line1+line2+'<p>'+summary+'</p></div>'}).join('');if(el)el.innerHTML=html;setupScrollReveal()}).catch(function(err){if(el)el.innerHTML='<p class="muted">Failed to load research. Please try again later.</p>'})}
-function renderResearchProjects(){j(dp()+'data/projects.json').then(function(list){var el=document.getElementById('research-projects');if(!el)return;var html=list.filter(function(p){return p.category==='research'}).map(function(p,i){return '<div class="project-line card-reveal" style="animation-delay:'+(i*50)+'ms"><span class="name">'+p.name+'</span> — <span class="desc">'+(p.summary||'')+'</span> <span class="tech">'+(p.tech||[]).join(', ')+'</span></div>'}).join('');el.innerHTML=html||'<p class="muted">No research projects found.</p>';setupScrollReveal()}).catch(function(){var el=document.getElementById('research-projects');if(el)el.innerHTML='<p class="muted">Failed to load projects.</p>'})}
-function renderPersonalProjects(){j(dp()+'data/projects.json').then(function(list){var html=list.filter(function(p){return p.category!=='research'}).map(function(p,i){return '<div class="project-line card-reveal" style="animation-delay:'+(i*50)+'ms"><span class="name">'+p.name+'</span> — <span class="desc">'+(p.summary||'')+'</span> <span class="tech">'+(p.tech||[]).join(', ')+'</span></div>'}).join('');var el=document.getElementById('projects-personal');if(el)el.innerHTML=html;setupScrollReveal()})}
-function fetchGitHubRepos(username,retries){retries=retries||0;var maxRetries=2;var cacheKey='github_repos_'+username;var cacheTimeKey=cacheKey+'_time';var cached=localStorage.getItem(cacheKey);var cacheTime=localStorage.getItem(cacheTimeKey);if(cached&&cacheTime&&(Date.now()-parseInt(cacheTime))<43200000){var data=JSON.parse(cached);var filtered=data.filter(function(repo){return repo.name!==username});if(filtered.length!==data.length){localStorage.setItem(cacheKey,JSON.stringify(filtered));localStorage.setItem(cacheTimeKey,Date.now().toString())}return Promise.resolve(filtered)}return fetch('https://api.github.com/users/'+username+'/repos?sort=updated&per_page=100&type=owner',{headers:{'Accept':'application/vnd.github.v3+json'}}).then(function(r){if(r.status===403||r.status===429){var resetHeader=r.headers.get('x-ratelimit-reset');if(resetHeader){var resetTime=parseInt(resetHeader,10)*1000;var waitMs=Math.max(resetTime-Date.now(),0);console.warn('GitHub API rate limited. Resets at '+new Date(resetTime).toLocaleString())}if(retries<maxRetries)return fetchGitHubRepos(username,retries+1);throw new Error('API rate limit exceeded')}if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(repos){if(repos.message){if(retries<maxRetries)return fetchGitHubRepos(username,retries+1);throw new Error(repos.message)}var filtered=repos.filter(function(repo){return !repo.private && !repo.fork && repo.name!==username}).sort(function(a,b){return b.stargazers_count-a.stargazers_count});localStorage.setItem(cacheKey,JSON.stringify(filtered));localStorage.setItem(cacheTimeKey,Date.now().toString());return filtered}).catch(function(err){if(retries<maxRetries){console.log('Retrying GitHub fetch... (attempt '+(retries+1)+')');return new Promise(function(resolve){setTimeout(function(){resolve(fetchGitHubRepos(username,retries+1))},2000)})}console.error('Failed to fetch GitHub repos:',err);throw err})}
-var EXT_MAP={'MatrixSpy':'MaiwulanjiangMaiming.matrixspy','Project-Manager-X':'MaiwulanjiangMaiming.project-manager-x','NiftiSpy':'MaiwulanjiangMaiming.niftispy'};
-var EXT_OPENVSX={'MatrixSpy':'maiwulanjiangmaiming/matrixspy','Project-Manager-X':'maiwulanjiangmaiming/project-manager-x','NiftiSpy':'maiwulanjiangmaiming/niftispy'};
-var EXT_EXTRA=[{name:'EverydayMRI',description:'Daily MRI reading journal — 3 papers/day, 8-phase roadmap from MRI physics to non-Cartesian MRF and deep learning reconstruction. Deep reading notes with writing lessons.',topics:['mri','mrf','non-cartesian','reading-notes','fingerprinting','reconstruction'],category:'Research'},{name:'NiftiSpy',html_url:'https://github.com/MaiwulanjiangMaiming/NiftiSpy',description:'High-performance NIfTI medical image viewer with streaming, Range requests, and WebWorker parsing',language:'TypeScript',stargazers_count:0,forks_count:0,topics:['nifti','medical-imaging','mri','neuroimaging','viewer'],category:'Extension'},{name:'DualWeChat',html_url:'https://github.com/MaiwulanjiangMaiming/DualWeChat',description:'macOS 微信双开 — 修改 Bundle Identifier 绕过单实例检测，一键安装，支持 5 种自定义图标配色',language:'Shell',stargazers_count:2,forks_count:0,topics:[],category:'Tool'}];
-function classifyRepo(repo){if(repo.category)return repo.category;var isExt=!!EXT_MAP[repo.name];if(isExt)return'Extension';var desc=(repo.description||'').toLowerCase();var topics=(repo.topics||[]).map(function(t){return t.toLowerCase()});var lang=(repo.language||'').toLowerCase();if(/github\.io|website|personal|blog|portfolio/i.test(desc+topics.join(',')))return'Website';if(/research|paper|thesis|dissertation|academic|study/i.test(desc+topics.join(',')))return'Research';if(/library|framework|sdk|api/i.test(desc+topics.join(',')))return'Library';if(/cli|tool|utility|script|automation/i.test(desc+topics.join(',')))return'Tool';if(/tutorial|learning|course|notes|cheatsheet/i.test(desc+topics.join(',')))return'Learning';if(/demo|example|playground|sandbox/i.test(desc+topics.join(',')))return'Demo';return'Project'}
-function fetchExtDownloads(repoName){var cacheKey='ext_dl_'+repoName;var cacheTimeKey=cacheKey+'_time';var cached=localStorage.getItem(cacheKey);var cacheTime=localStorage.getItem(cacheTimeKey);if(cached&&cacheTime&&(Date.now()-parseInt(cacheTime))<3600000){try{return Promise.resolve(JSON.parse(cached))}catch(e){}}var result={vscode:0,openvsx:0};var promises=[];var vsId=EXT_MAP[repoName];if(vsId){promises.push(fetch('https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery?api-version=3.0-preview.1',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json; api-version=3.0-preview.1'},body:JSON.stringify({filters:[{criteria:[{filterType:7,value:vsId}]}],assetTypes:[],flags:0x192})}).then(function(r){return r.json()}).then(function(d){try{var ext=d.results[0].extensions[0];var stat=ext.statistics.find(function(s){return s.statisticName==='install'});if(stat)result.vscode=stat.value}catch(e){}}).catch(function(){}))}var ovId=EXT_OPENVSX[repoName];if(ovId){promises.push(fetch('https://open-vsx.org/api/'+ovId).then(function(r){return r.json()}).then(function(d){if(d.downloadCount)result.openvsx=d.downloadCount}).catch(function(){}))}return Promise.all(promises).then(function(){localStorage.setItem(cacheKey,JSON.stringify(result));localStorage.setItem(cacheTimeKey,Date.now().toString());return result})}
-function renderGitHubRepos(username) {
-  var container = document.getElementById('github-repos');
-  if (!container) return;
-  container.innerHTML = '<div class="loading"><span class="loading-spinner"></span>Loading repositories...</div>';
+function renderResearch() {
+  var research = document.getElementById('research');
+  if (!research) return;
+  research.innerHTML = '<div class="loading"><span class="loading-spinner"></span>Loading research...</div>';
 
-  // Fetch all repos from GitHub API (with localStorage cache)
-  var reposPromise = fetchGitHubRepos(username);
-
-  reposPromise.then(function(repos) {
-    // Filter out the user page itself & deduplicate by name
-    var seen = {};
-    repos = repos.filter(function(repo) {
-      if (repo.name === username || seen[repo.name]) return false;
-      seen[repo.name] = true;
-      return true;
+  return j(dp() + 'data/research.json').then(function(list) {
+    var sorted = (list || []).slice().sort(function(a, b) {
+      return extractYear(b.period) - extractYear(a.period);
     });
-
-    // Merge EXT_EXTRA overrides into existing repos & add missing ones
-    var extraMap = {};
-    EXT_EXTRA.forEach(function(e) { extraMap[e.name] = e; });
-    repos.forEach(function(r) {
-      var ex = extraMap[r.name];
-      if (ex) {
-        if (ex.category) r.category = ex.category;
-        if (ex.description) r.description = ex.description;
-        if (ex.topics && ex.topics.length) r.topics = ex.topics;
-      }
-    });
-    var existingNames = {};
-    repos.forEach(function(r) {
-      existingNames[r.name] = true;
-    });
-    EXT_EXTRA.forEach(function(e) {
-      if (!existingNames[e.name]) {
-        repos.push(e);
-      }
-    });
-
-    if (!repos || repos.length === 0) {
-      container.innerHTML = '<div class="loading"><p class="muted">No public repositories found.</p></div>';
+    if (!sorted.length) {
+      research.replaceChildren(makeEditorialElement('p', 'editorial-meta', 'No research experience listed yet.'));
       return;
     }
 
-    var html = repos.map(function(repo, i) {
-      // Language pill
-      var lang = repo.language
-        ? '<span class="repo-lang"><span class="lang-dot" data-lang="' + repo.language + '"></span>' + repo.language + '</span>'
+    var entries = makeEditorialElement('ul', 'editorial-list research-entries');
+    sorted.forEach(function(record) {
+      var entry = makeEditorialElement('li', 'editorial-row research-entry');
+      entry.id = entryId('research', record);
+      var period = makeEditorialElement('span', 'editorial-meta research-period', record.period);
+      var copy = makeEditorialElement('div', 'research-copy');
+      copy.append(makeEditorialElement('h2', '', record.title));
+
+      var affiliations = [record.institution, record.location].filter(Boolean).join(' · ');
+      if (affiliations) copy.append(makeEditorialElement('p', 'editorial-meta', affiliations));
+      var supervisors = sanitizeSup(record.supervisors);
+      if (supervisors) {
+        var attribution = makeEditorialElement('p', 'editorial-meta');
+        attribution.append('Supervisors · ', makeEditorialElement('em', '', supervisors));
+        copy.append(attribution);
+      }
+      var summary = record.summary;
+      if (summary) copy.append(makeEditorialElement('p', 'research-summary', summary));
+      entry.append(period, copy);
+      entries.append(entry);
+    });
+    research.replaceChildren(entries);
+    revealEntry(research);
+  }).catch(function() {
+    research.innerHTML = '<p class="muted">Failed to load research. Please try again later.</p>';
+  });
+}
+
+// Each collection has one live request and one list of subscribers per page.
+// The saved list can paint first, but never overwrites a newer GitHub response.
+function githubCollection(name, fetchLive) {
+  const listeners = new Set();
+  let current, pending, checkedAt = 0;
+
+  function publish(rows, status, api) {
+    rows = rows.map(repo => ({...repo,
+      category: name === 'repos' ? api.classifyRepo(repo) : 'Contribution'
+    }));
+    current = {rows, status};
+    for (const listener of listeners) listener(rows, status);
+  }
+
+  async function load() {
+    const api = await import('./repositories.mjs?v=2');
+    const snapshot = j(dp() + 'data/' + name + '.json').catch(() => null);
+    snapshot.then(rows => {
+      if (!current && rows) publish(rows, 'loading', api);
+    });
+    let rows;
+    try {
+      rows = await fetchLive(api);
+    } catch (error) {
+      const saved = current?.rows || await snapshot;
+      if (!saved) throw error;
+      publish(saved, 'saved', api);
+      return;
+    }
+    publish(rows, 'live', api);
+  }
+
+  function refresh() {
+    if (!pending) {
+      pending = load().finally(() => { pending = null; checkedAt = Date.now(); });
+    }
+    return pending;
+  }
+
+  function resume() {
+    if (listeners.size && !document.hidden && (current?.status !== 'live' || Date.now() - checkedAt > 300000)) {
+      refresh().catch(() => {});
+    }
+  }
+  window.addEventListener('online', resume);
+  window.addEventListener('pageshow', resume);
+  document.addEventListener('visibilitychange', resume);
+  return function subscribe(listener) {
+    listeners.add(listener);
+    if (current) listener(current.rows, current.status);
+    if (pending) return pending;
+    if (current?.status === 'live' && Date.now() - checkedAt < 300000) return Promise.resolve();
+    return refresh();
+  };
+}
+
+const watchRepositories = githubCollection('repos', api => api.fetchRepositories());
+const watchContributions = githubCollection('contributions', api => api.fetchContributions());
+
+function setupRepoFilter(container) {
+  const filter = document.getElementById('repo-filter');
+  const rows = Array.from(container.querySelectorAll('[data-category]'));
+  if (!filter) return;
+  const categories = [...new Set(rows.map(row => row.dataset.category))].sort();
+  const previous = filter.value;
+  filter.replaceChildren(new Option('All categories', ''), ...categories.map(name => new Option(name, name)));
+  if (categories.includes(previous)) filter.value = previous;
+  filter.hidden = categories.length < 2;
+  function filterRows() {
+    rows.forEach(row => { row.hidden = !!filter.value && row.dataset.category !== filter.value; });
+  }
+  filter.onchange = filterRows;
+  filterRows();
+}
+
+function renderGitHubRepos() {
+  const container = document.getElementById('github-repos');
+  const lists = {repos: null, contributions: null};
+  const downloads = new Map();
+
+  function status(name, state) {
+    const message = document.getElementById(name + '-status');
+    message.hidden = state !== 'saved' && state !== 'error';
+    const label = name === 'repos' ? 'repositories' : 'contributions';
+    message.textContent = state === 'error' ? 'Could not load ' + label + '.' :
+      state === 'saved' ? 'Showing the last saved ' + label + '. GitHub is unavailable.' : '';
+  }
+
+  function updateDownloads() {
+    for (const el of container.querySelectorAll('.ext-downloads')) {
+      const values = downloads.get(el.dataset.repo) || {};
+      const counts = [];
+      if (values.vscode != null) counts.push(values.vscode.toLocaleString('en-US') + ' VS Code');
+      if (values.openvsx != null) counts.push(values.openvsx.toLocaleString('en-US') + ' Open VSX');
+      el.hidden = !counts.length;
+      el.querySelector('.dl-count').textContent = counts.join(' / ');
+    }
+  }
+
+  async function refreshDownloads(rows) {
+    const api = await import('./repositories.mjs?v=2');
+    const fresh = await api.fetchDownloads(rows);
+    for (const [name, counts] of Object.entries(fresh)) {
+      downloads.set(name, {...downloads.get(name), ...counts});
+    }
+    updateDownloads();
+  }
+
+  function escapeText(value) {
+    return String(value).replace(/[&<>"']/g, function(character) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character];
+    });
+  }
+
+  let lastList;
+  function renderList(name, items, state) {
+    status(name, state);
+    lists[name] = items;
+    if (name === 'repos') {
+      if (state === 'live') refreshDownloads(items);
+      for (const repo of items) {
+        if (repo.downloads && !downloads.has(repo.name)) downloads.set(repo.name, repo.downloads);
+      }
+    }
+    if (!lists.repos) return;
+    const repos = lists.repos.concat(lists.contributions || []);
+    // Avoid replacing focused links or resetting a filter on an unchanged refresh.
+    const list = JSON.stringify(repos.map(({downloads, updated_at, ...row}) => row));
+    if (lastList === list) return;
+    const firstPaint = lastList === undefined;
+    lastList = list;
+    if (!repos.length) {
+      container.innerHTML = '<li class="muted">No public repositories found.</li>';
+      setupRepoFilter(container);
+      return;
+    }
+    var html = repos.map(function(repo) {
+      var language = repo.language ? escapeText(repo.language) : '';
+      var name = escapeText(repo.name);
+      var url = repo.html_url;
+      var lang = language
+        ? '<span class="repo-lang"><span class="lang-dot" data-lang="' + language + '"></span>' + language + '</span>'
         : '';
 
       // Stars
       var stars = repo.stargazers_count > 0
-        ? '<span class="repo-stat"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"></path></svg> ' + repo.stargazers_count + '</span>'
+        ? '<span class="repo-stat" title="Stars"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"></path></svg> ' + repo.stargazers_count.toLocaleString('en-US') + '</span>'
         : '';
 
       // Forks
       var forks = repo.forks_count > 0
-        ? '<span class="repo-stat"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75v-.878a2.25 2.25 0 111.5 0v.878a2.25 2.25 0 01-2.25 2.25h-1.5v2.128a2.251 2.251 0 11-1.5 0V8.5h-1.5A2.25 2.25 0 013.5 6.25v-.878a2.25 2.25 0 111.5 0zM5 3.25a.75.75 0 10-1.5 0 .75.75 0 001.5 0zm6.75.75a.75.75 0 100-1.5.75.75 0 000 1.5zM8 12.25a.75.75 0 100-1.5.75.75 0 000 1.5z"></path></svg> ' + repo.forks_count + '</span>'
+        ? '<span class="repo-stat" title="Forks"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75v-.878a2.25 2.25 0 111.5 0v.878a2.25 2.25 0 01-2.25 2.25h-1.5v2.128a2.251 2.251 0 11-1.5 0V8.5h-1.5A2.25 2.25 0 013.5 6.25v-.878a2.25 2.25 0 111.5 0zM5 3.25a.75.75 0 10-1.5 0 .75.75 0 001.5 0zm6.75.75a.75.75 0 100-1.5.75.75 0 000 1.5zM8 12.25a.75.75 0 100-1.5.75.75 0 000 1.5z"></path></svg> ' + repo.forks_count.toLocaleString('en-US') + '</span>'
         : '';
 
       // Is this repo an extension?
-      var isExt = !!EXT_MAP[repo.name];
-
-      // Legacy variable kept for compatibility; not used in the template
-      var extBadge = isExt
-        ? '<span class="repo-stat ext-badge"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 110-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 01-1.072 1.05A2.495 2.495 0 012 11.5v-9zm10.5-1V9h-8c-.356 0-.694.074-1 .208V2.5a1 1 0 011-1h8zM5 12.25v3.25a.25.25 0 00.4.2l1.45-1.087a.25.25 0 01.3 0L8.6 15.7a.25.25 0 00.4-.2v-3.25a.25.25 0 00-.25-.25h-3.5a.25.25 0 00-.25.25z"/></svg> Extension</span>'
-        : '';
+      var isExt = repo.category === 'Extension';
 
       // Extension downloads placeholder (only for extension repos)
       var dlPlaceholder = isExt
-        ? '<span class="repo-stat ext-downloads" data-repo="' + repo.name + '"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2.75 14A1.75 1.75 0 011 12.25v-2.5a.75.75 0 011.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 00.25-.25v-2.5a.75.75 0 011.5 0v2.5A1.75 1.75 0 0113.25 14H2.75zM7.25 7.689V2a.75.75 0 011.5 0v5.689l1.97-1.969a.749.749 0 011.275.326.749.749 0 01-.215.734l-3.25 3.25a.75.75 0 01-1.06 0l-3.25-3.25a.749.749 0 01.326-1.275.749.749 0 01.734.215L7.25 7.689z"/></svg> <span class="dl-count">—</span></span>'
+        ? '<span class="repo-stat ext-downloads" hidden data-repo="' + name + '"><svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M2.75 14A1.75 1.75 0 011 12.25v-2.5a.75.75 0 011.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 00.25-.25v-2.5a.75.75 0 011.5 0v2.5A1.75 1.75 0 0113.25 14H2.75zM7.25 7.689V2a.75.75 0 011.5 0v5.689l1.97-1.969a.749.749 0 011.275.326.749.749 0 01-.215.734l-3.25 3.25a.75.75 0 01-1.06 0l-3.25-3.25a.749.749 0 01.326-1.275.749.749 0 01.734.215L7.25 7.689z"/></svg> <span class="dl-count">—</span></span>'
         : '';
 
-      // Category banner (placed AFTER the h3 and BEFORE description)
-      var category = classifyRepo(repo);
-      var banner = '<div class="repo-banner cat-' + category.toLowerCase() + '">' + category + '</div>';
-
-      return '<div class="card card-reveal github-repo" style="animation-delay:' + (i * 60) + 'ms">' +
-        '<h3><a href="' + repo.html_url + '" target="_blank" rel="noopener">' + repo.name + '</a></h3>' +
-        banner +
-        '<p class="repo-desc">' + (repo.description || 'No description provided') + '</p>' +
-        '<div class="repo-meta">' + lang + stars + forks + dlPlaceholder + '</div>' +
-        '</div>';
+      var category = escapeText(repo.category);
+      return '<li class="editorial-row github-repo" data-category="' + category + '">' +
+        '<span class="repo-category">' + category + '</span>' +
+        '<h3><a href="' + escapeText(url) + '" target="_blank" rel="noopener">' + name + '</a></h3>' +
+        (repo.description ? '<p class="repo-desc">' + escapeText(repo.description) + '</p>' : '') +
+        '<div class="repo-meta editorial-meta">' + lang + stars + forks + dlPlaceholder + '</div>' +
+        '</li>';
     }).join('');
 
     container.innerHTML = html;
-    setupScrollReveal();
-
-    // Fetch extension downloads for each extension repo and update the placeholder
-    repos.forEach(function(repo) {
-      if (EXT_MAP[repo.name]) {
-        fetchExtDownloads(repo.name).then(function(dl) {
-          var el = container.querySelector('.ext-downloads[data-repo="' + repo.name + '"] .dl-count');
-          if (!el) return;
-          var dlText;
-          if (dl.vscode > 0 && dl.openvsx > 0) {
-            dlText = formatNum(dl.vscode) + ' VS Code / ' + formatNum(dl.openvsx) + ' OpenVSX';
-          } else if (dl.vscode > 0) {
-            dlText = formatNum(dl.vscode) + ' VS Code';
-          } else if (dl.openvsx > 0) {
-            dlText = formatNum(dl.openvsx) + ' OpenVSX';
-          } else {
-            dlText = '0';
-          }
-          el.textContent = dlText;
-        });
-      }
-    });
-  });
-}
-function formatNum(n){if(n>=1000000)return(n/1000000).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(1)+'K';return n.toString()}
-function clearRepoCache(username){localStorage.removeItem('github_repos_'+username);localStorage.removeItem('github_repos_'+username+'_time');renderGitHubRepos(username)}
-function renderMoments(){var el=document.getElementById('gallery');if(el)el.innerHTML='<div class="loading" style="grid-column:1/-1"><span class="loading-spinner"></span>Loading gallery...</div>';j(dp()+'data/moments.json').then(function(list){var html=list.map(function(m,i){return '<img src="'+m.url+'" alt="'+(m.caption||'')+'." class="card-reveal" style="animation-delay:'+(i*60)+'ms">'}).join('');if(el)el.innerHTML=html;bindLightbox('#gallery img');setupScrollReveal()}).catch(function(err){if(el)el.innerHTML='<p class="muted" style="grid-column:1/-1">Failed to load gallery. Please try again later.</p>'})}
-function setupSearchOverlay(){if(document.getElementById('search-overlay'))return;var overlay=document.createElement('div');overlay.id='search-overlay';overlay.innerHTML='<div id="search-overlay-inner"><input id="search-input" placeholder="Search papers, research, projects…"><div id="search-results" class="list"></div></div>';overlay.addEventListener('click',function(e){if(e.target===overlay)closeSearch()});document.body.appendChild(overlay)}
-var fuseIndex=null;
-function buildSearchIndex(){return Promise.all([j(dp()+'data/papers.json'),j(dp()+'data/research.json'),j(dp()+'data/projects.json'),emFetchJson().catch(function(){return{phases:[]}})]).then(function(arr){var docs=[];arr[0].forEach(function(p){docs.push({type:'paper',title:p.title,body:(p.abstract||'')+' '+(p.authors||[]).join(' '),url:p.pdf||p.link||'#'})});arr[1].forEach(function(r){docs.push({type:'research',title:r.title,body:r.summary||'',url:'research.html'})});arr[2].forEach(function(p){docs.push({type:'project',title:p.name,body:p.summary||'',url:p.link||'projects.html'})});(arr[3].phases||[]).forEach(function(ph){(ph.papers||[]).forEach(function(pa){if(pa.status==='done')docs.push({type:'everyday',title:pa.title,body:pa.topic||'',url:'everyday.html'})})});fuseIndex=new Fuse(docs,{keys:['title','body'],threshold:0.35,includeScore:true})})}
-function openSearch(){setupSearchOverlay();var overlay=document.getElementById('search-overlay');overlay.classList.add('open');setTimeout(function(){var input=document.getElementById('search-input');if(input)input.focus()},80);if(!fuseIndex)buildSearchIndex()}
-function closeSearch(){var overlay=document.getElementById('search-overlay');if(overlay)overlay.classList.remove('open')}
-function setupSearchInput(){document.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openSearch()}if(e.key==='Escape')closeSearch()});document.addEventListener('input',function(e){if(e.target.id!=='search-input'||!fuseIndex)return;var q=e.target.value.trim();var results=document.getElementById('search-results');if(!q){results.innerHTML='';return}var matches=fuseIndex.search(q).slice(0,8);results.innerHTML=matches.map(function(m){var d=m.item;var typePill='<span class="pill">'+d.type+'</span>';return'<div class="card" style="padding:.75rem 1rem"><h3 style="margin:0 0 .25rem;font-size:1rem"><a href="'+d.url+'">'+d.title+'</a></h3><div style="font-size:.85rem;color:var(--muted)">'+d.body.slice(0,120)+'…</div><div style="margin-top:.35rem">'+typePill+'</div></div>'}).join('')||'<p class="muted" style="padding:1rem">No results found.</p>'})}
-function getEffectiveTheme(mode){
-  if(mode==='light'||mode==='dark')return mode;
-  return window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
-}
-function getThemeMode(){
-  var mode=localStorage.getItem('theme-mode');
-  if(!mode){
-    var legacy=localStorage.getItem('theme');
-    mode=(legacy&&legacy!=='auto')?legacy:'auto';
-    if(legacy){localStorage.setItem('theme-mode',mode);localStorage.removeItem('theme')}
-  }
-  return mode;
-}
-function setupThemeToggle(){
-  var mode=getThemeMode();
-  document.documentElement.setAttribute('data-theme',getEffectiveTheme(mode));
-  document.documentElement.setAttribute('data-theme-mode',mode);
-  updateThemeIcon();
-  var btn=document.getElementById('theme-toggle');
-  if(!btn)return;
-  btn.addEventListener('click',function(e){
-    var currentMode=document.documentElement.getAttribute('data-theme-mode')||'auto';
-    var nextMode=currentMode==='light'?'dark':(currentMode==='dark'?'auto':'light');
-    var nextEff=getEffectiveTheme(nextMode);
-    var curEff=document.documentElement.getAttribute('data-theme');
-    localStorage.setItem('theme-mode',nextMode);
-    document.documentElement.setAttribute('data-theme-mode',nextMode);
-    if(nextEff!==curEff){
-      animateThemeTransition(nextEff,e.clientX,e.clientY);
-    }else{
-      updateThemeIcon(true);
-      document.documentElement.dispatchEvent(new CustomEvent('themechange'));
+    setupRepoFilter(container);
+    updateDownloads();
+    // On a direct fragment visit the scanner above can fill the entire page
+    // before these rows arrive. Align just once, never on a later refresh.
+    if (firstPaint && location.hash === '#repositories') {
+      document.getElementById('repositories').scrollIntoView({block: 'start', behavior: 'instant'});
     }
+  }
+
+  watchRepositories((items, state) => renderList('repos', items, state))
+    .catch(() => renderList('repos', [], 'error'));
+  watchContributions((items, state) => renderList('contributions', items, state))
+    .catch(() => renderList('contributions', [], 'error'));
+}
+
+function renderMoments() {
+  var gallery = document.getElementById('gallery');
+  if (!gallery) return;
+  gallery.innerHTML = '<div class="loading" style="grid-column:1/-1"><span class="loading-spinner"></span>Loading gallery...</div>';
+
+  return j(dp() + 'data/moments.json').then(function(list) {
+    ensureLightbox(gallery);
+    var photos = list.map(function(moment) {
+      var figure = document.createElement('figure');
+      if (moment.caption) figure.id = entryId('photo', {title: moment.caption});
+      var button = makeEditorialElement('button', 'editorial-photo');
+      var image = document.createElement('img');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.setAttribute('aria-label', moment.caption ? 'View photo: ' + moment.caption : 'View photo');
+      image.src = moment.url;
+      image.alt = '';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      button.append(image);
+      figure.append(button);
+      if (moment.caption) figure.append(makeEditorialElement('figcaption', 'editorial-meta', moment.caption));
+      return figure;
+    });
+    gallery.replaceChildren(...photos);
+    revealEntry(gallery);
+  }).catch(function() {
+    gallery.innerHTML = '<p class="muted" style="grid-column:1/-1">Failed to load gallery. Please try again later.</p>';
   });
 }
-function animateThemeTransition(next,cx,cy){
-  var atm=document.createElement('div');
-  atm.className='theme-atmosphere '+(next==='light'?'sunrise':'nightfall');
-  if(next==='light'){
-    var x=cx!==undefined?cx:window.innerWidth/2;
-    var y=cy!==undefined?cy:window.innerHeight/2;
-    atm.style.setProperty('--tx',x+'px');
-    atm.style.setProperty('--ty',y+'px');
-  }
-  document.body.appendChild(atm);
-  document.documentElement.setAttribute('data-theme',next);
-  updateThemeIcon(true);
-  document.documentElement.dispatchEvent(new CustomEvent('themechange'));
-  atm.addEventListener('animationend',function(){atm.remove()})
-}
-function updateThemeIcon(animate){
-  var btn=document.getElementById('theme-toggle');
-  if(!btn)return;
-  var mode=document.documentElement.getAttribute('data-theme-mode')||'auto';
-  var eff=document.documentElement.getAttribute('data-theme')||'dark';
-  var sunIcon=btn.querySelector('.theme-icon-sun');
-  var moonIcon=btn.querySelector('.theme-icon-moon');
-  if(sunIcon)sunIcon.style.display=eff==='light'?'block':'none';
-  if(moonIcon)moonIcon.style.display=eff==='light'?'none':'block';
-  btn.setAttribute('data-mode',mode);
-  if(animate){
-    btn.classList.remove('icon-swap');
-    void btn.offsetWidth;
-    btn.classList.add('icon-swap');
-  }
-  var title=mode==='light'?'Light mode (click → dark)':(mode==='dark'?'Dark mode (click → auto)':'Auto · follows system (click → light)');
-  btn.setAttribute('title',title);
-  btn.setAttribute('aria-label',title);
-}
-var systemThemeListener=null;
-function setupSystemThemeListener(){
-  if(systemThemeListener)return;
-  var mql=window.matchMedia('(prefers-color-scheme: light)');
-  systemThemeListener=function(e){
-    var mode=document.documentElement.getAttribute('data-theme-mode')||'auto';
-    if(mode!=='auto')return;
-    var next=e.matches?'light':'dark';
-    var current=document.documentElement.getAttribute('data-theme');
-    if(next===current)return;
-    var btn=document.getElementById('theme-toggle');
-    var r=btn&&btn.getBoundingClientRect?btn.getBoundingClientRect():null;
-    var cx=r?r.left+r.width/2:window.innerWidth/2;
-    var cy=r?r.top+r.height/2:window.innerHeight/2;
-    animateThemeTransition(next,cx,cy);
-  };
-  if(mql.addEventListener){mql.addEventListener('change',systemThemeListener)}else{mql.addListener(systemThemeListener)}
-}
-function setupHeaderScroll(){var header=document.querySelector('.site-header');if(!header)return;var lastScroll=window.pageYOffset||0;var ticking=false;window.addEventListener('scroll',function(){if(!ticking){requestAnimationFrame(function(){var scroll=window.pageYOffset||0;if(scroll>lastScroll&&scroll>140){header.classList.add('hidden')}else{header.classList.remove('hidden')}lastScroll=scroll;ticking=false})}},{passive:true})}
-function setupTypewriter(){var el=document.getElementById('typewriter');if(!el)return;var phrases=['MRI reconstruction.','quantitative mapping.','clinical AI.','making something out of nothing (literally).','teaching machines to see.'];if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=phrases[3];return}var i=0,j=0,deleting=false;function tick(){var phrase=phrases[i%phrases.length];el.textContent=deleting?phrase.slice(0,j--):phrase.slice(0,j++);if(!deleting&&j>phrase.length){deleting=true;setTimeout(tick,1800);return}if(deleting&&j<0){deleting=false;i++;setTimeout(tick,400);return}setTimeout(tick,deleting?40:75)}tick()}
-function setupKSpaceRipple(){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;var active=0,MAX=6;document.addEventListener('click',function(e){var t=e.target;if(t.closest('a, button, input, textarea, [role="button"]'))return;if(active>=MAX)return;active++;var x=e.clientX,y=e.clientY;var ring=document.createElement('div');ring.className='k-ripple';ring.style.left=x+'px';ring.style.top=y+'px';ring.style.width=ring.style.height='84px';document.body.appendChild(ring);var n=6;for(var i=0;i<n;i++){(function(i){var ang=(Math.PI*2*i/n)+Math.random()*.5;var dist=26+Math.random()*26;var d=document.createElement('div');d.className='k-dot';d.style.left=x+'px';d.style.top=y+'px';d.style.setProperty('--dx',Math.cos(ang)*dist+'px');d.style.setProperty('--dy',Math.sin(ang)*dist+'px');document.body.appendChild(d);setTimeout(function(){d.remove()},780)})(i)}setTimeout(function(){ring.remove();active--},700)})}
-document.addEventListener('DOMContentLoaded',function(){injectHeaderFooter();setActiveNav();setupThemeToggle();setupSystemThemeListener();setupTypewriter();setupSearchInput();setupHeaderScroll();setupKSpaceRipple();var yearEl=document.getElementById('year');if(yearEl)yearEl.textContent=new Date().getFullYear();setupViewTransitions()});

@@ -3,7 +3,7 @@
     "name": "DualWeChat",
     "html_url": "https://github.com/MaiwulanjiangMaiming/DualWeChat",
     "description": "Run two WeChat accounts side by side on macOS, with separate app data and customizable Dock icons.",
-    "language": "Swift",
+    "language": "C#",
     "stargazers_count": 10,
     "forks_count": 6,
     "topics": [
@@ -15,7 +15,7 @@
       "shell",
       "wechat"
     ],
-    "updated_at": "2026-12-25T06:25:49Z"
+    "updated_at": "2026-12-26T16:35:53Z"
   },
   {
     "name": "Deepseek-harness-SSH-toolkit",
@@ -40,7 +40,11 @@
     "stargazers_count": 2,
     "forks_count": 0,
     "topics": [],
-    "updated_at": "2026-11-15T02:52:45Z"
+    "updated_at": "2026-11-15T02:52:45Z",
+    "downloads": {
+      "vscode": 1080,
+      "openvsx": 9783
+    }
   },
   {
     "name": "NiftiSpy",
@@ -50,7 +54,21 @@
     "stargazers_count": 1,
     "forks_count": 0,
     "topics": [],
-    "updated_at": "2026-10-27T14:19:50Z"
+    "updated_at": "2026-10-27T14:19:50Z",
+    "downloads": {
+      "vscode": 172,
+      "openvsx": 8855
+    }
+  },
+  {
+    "name": "DualChatGPT",
+    "html_url": "https://github.com/MaiwulanjiangMaiming/DualChatGPT",
+    "description": "Run two ChatGPT accounts side by side on macOS, with separate Codex workspaces and customizable Dock icons.",
+    "language": "C#",
+    "stargazers_count": 0,
+    "forks_count": 0,
+    "topics": [],
+    "updated_at": "2026-12-26T16:35:40Z"
   },
   {
     "name": "Markedit-Voice",
@@ -70,16 +88,6 @@
       "tts"
     ],
     "updated_at": "2026-12-17T14:20:36Z"
-  },
-  {
-    "name": "DualChatGPT",
-    "html_url": "https://github.com/MaiwulanjiangMaiming/DualChatGPT",
-    "description": "Run two ChatGPT accounts side by side on macOS, with separate Codex workspaces and customizable Dock icons.",
-    "language": "Swift",
-    "stargazers_count": 0,
-    "forks_count": 0,
-    "topics": [],
-    "updated_at": "2026-12-15T09:53:26Z"
   },
   {
     "name": "MaiwulanjiangMaiming.github.io",
@@ -109,27 +117,11 @@
     "stargazers_count": 0,
     "forks_count": 0,
     "topics": [],
-    "updated_at": "2026-08-03T10:09:15Z"
-  },
-  {
-    "name": "Cairn",
-    "html_url": "https://github.com/MaiwulanjiangMaiming/Cairn",
-    "description": null,
-    "language": "Swift",
-    "stargazers_count": 0,
-    "forks_count": 0,
-    "topics": [],
-    "updated_at": "2026-07-25T20:10:36Z"
-  },
-  {
-    "name": "DualTrae",
-    "html_url": "https://github.com/MaiwulanjiangMaiming/DualTrae",
-    "description": "Run multiple Trae instances on macOS with one click",
-    "language": "Shell",
-    "stargazers_count": 0,
-    "forks_count": 0,
-    "topics": [],
-    "updated_at": "2026-07-19T00:07:32Z"
+    "updated_at": "2026-08-03T10:09:15Z",
+    "downloads": {
+      "vscode": 29,
+      "openvsx": 3741
+    }
   },
   {
     "name": "academic-gantt",
@@ -170,15 +162,5 @@
     "forks_count": 0,
     "topics": [],
     "updated_at": "2026-04-24T11:13:09Z"
-  },
-  {
-    "name": "QuickEvent",
-    "html_url": "https://github.com/MaiwulanjiangMaiming/QuickEvent",
-    "description": "Generates ics file for calender apps.",
-    "language": "Swift",
-    "stargazers_count": 0,
-    "forks_count": 0,
-    "topics": [],
-    "updated_at": "2026-04-24T09:00:11Z"
   }
 ]
