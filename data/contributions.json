@@ -4,8 +4,8 @@
     "html_url": "https://github.com/super-productivity/super-productivity",
     "description": "A to-do list, time tracker and daily planner for focused personal work. Private, offline-first and open source.",
     "language": "TypeScript",
-    "stargazers_count": 25021,
-    "forks_count": 2526,
+    "stargazers_count": 25023,
+    "forks_count": 2528,
     "topics": [
       "android",
       "flowmodoro",
@@ -28,7 +28,21 @@
       "todo",
       "windows"
     ],
-    "updated_at": "2026-12-29T15:01:13Z"
+    "updated_at": "2026-12-29T15:55:00Z"
+  },
+  {
+    "name": "consolelabs/hidden",
+    "html_url": "https://github.com/consolelabs/hidden",
+    "description": "An ultra-light MacOS utility that helps hide menu bar icons",
+    "language": "Swift",
+    "stargazers_count": 16009,
+    "forks_count": 571,
+    "topics": [
+      "macos",
+      "swift",
+      "utilities"
+    ],
+    "updated_at": "2026-12-29T14:19:32Z"
   },
   {
     "name": "Jarvis322/macos-sysdata",
@@ -81,15 +95,5 @@
     "forks_count": 24,
     "topics": [],
     "updated_at": "2026-12-18T07:37:22Z"
-  },
-  {
-    "name": "Bruno-Alumn/Tuckaway",
-    "html_url": "https://github.com/Bruno-Alumn/Tuckaway",
-    "description": "Tuckaway — tidy your Mac's menu bar. An independent MIT-licensed fork of Hidden Bar.",
-    "language": "Swift",
-    "stargazers_count": 1,
-    "forks_count": 0,
-    "topics": [],
-    "updated_at": "2026-11-10T14:19:11Z"
   }
 ]

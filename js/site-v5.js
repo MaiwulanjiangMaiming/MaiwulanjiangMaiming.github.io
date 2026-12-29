@@ -615,7 +615,7 @@ function githubCollection(name, fetchLive) {
   }
 
   async function load() {
-    const api = await import('./repositories.mjs?v=2');
+    const api = await import('./repositories.mjs?v=3');
     const snapshot = j(dp() + 'data/' + name + '.json').catch(() => null);
     snapshot.then(rows => {
       if (!current && rows) publish(rows, 'loading', api);
@@ -700,7 +700,7 @@ function renderGitHubRepos() {
   }
 
   async function refreshDownloads(rows) {
-    const api = await import('./repositories.mjs?v=2');
+    const api = await import('./repositories.mjs?v=3');
     const fresh = await api.fetchDownloads(rows);
     for (const [name, counts] of Object.entries(fresh)) {
       downloads.set(name, {...downloads.get(name), ...counts});

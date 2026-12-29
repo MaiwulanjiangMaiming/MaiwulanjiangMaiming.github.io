@@ -73,17 +73,19 @@ export async function fetchDownloads(repos) {
   return counts;
 }
 
-// PRs establish the upstream project. Commit search also returns mirrors of the
-// same history, so compare full SHAs before displaying any commit-only project.
-async function searchContributions(type, token) {
-  const headers = {Accept: 'application/vnd.github+json'};
-  if (token) headers.Authorization = 'Bearer ' + token;
-  const query = (type === 'issues' ? 'is:pr is:merged ' : '') +
-    'is:public author:' + owner + ' -user:' + owner;
+// A downstream copy can retain authorship even when it rewrites commit SHAs.
+// Attribute work to PR targets, including verified credits outside direct merges.
+// Use issue IDs so repository transfers don't break the attribution.
+const creditedPulls = new Set([
+  5773651076, // https://github.com/consolelabs/hidden/pull/452#issuecomment-6890243543
+]);
+
+async function searchPulls(headers) {
+  const query = 'is:pr is:closed is:public author:' + owner + ' -user:' + owner;
   const items = [];
   for (let page = 1; ; page++) {
     const params = new URLSearchParams({q: query, per_page: 100, page});
-    const result = await json('https://api.github.com/search/' + type + '?' + params, {headers});
+    const result = await json('https://api.github.com/search/issues?' + params, {headers});
     if (result.incomplete_results || !Array.isArray(result.items) || result.total_count > 1000) {
       throw new Error('Incomplete GitHub search results');
     }
@@ -94,27 +96,15 @@ async function searchContributions(type, token) {
 }
 
 export async function fetchContributions(token) {
-  const [pulls, commits] = await Promise.all([
-    searchContributions('issues', token), searchContributions('commits', token)
-  ]);
-  const names = new Set();
-  for (const pr of pulls) {
-    if (!pr.pull_request?.merged_at) continue;
-    names.add(new URL(pr.html_url).pathname.split('/').slice(1, 3).join('/'));
-  }
-  const seen = new Set(commits.filter(c => names.has(c.repository.full_name)).map(c => c.sha));
-  // Prefer the oldest repository when a commit appears in several copies.
-  commits.sort((a, b) => a.repository.id - b.repository.id);
-  for (const {repository, sha} of commits) {
-    if (repository.private || repository.fork || seen.has(sha)) continue;
-    seen.add(sha);
-    names.add(repository.full_name);
-  }
-
-  // The search API omits star counts and languages. Read the actual repositories
-  // so contributions and personal projects use the exact same metadata.
   const headers = {Accept: 'application/vnd.github+json'};
   if (token) headers.Authorization = 'Bearer ' + token;
+  const names = new Set();
+  for (const pr of await searchPulls(headers)) {
+    if (!pr.pull_request?.merged_at && !creditedPulls.has(pr.id)) continue;
+    names.add(new URL(pr.html_url).pathname.split('/').slice(1, 3).join('/'));
+  }
+
+  // Read the same public metadata as for personal projects.
   const rows = new Map();
   await Promise.all([...names].map(async name => {
     if (name.split('/')[0].toLowerCase() === owner.toLowerCase()) return;
