@@ -4,8 +4,8 @@
     "html_url": "https://github.com/super-productivity/super-productivity",
     "description": "A to-do list, time tracker and daily planner for focused personal work. Private, offline-first and open source.",
     "language": "TypeScript",
-    "stargazers_count": 24990,
-    "forks_count": 2519,
+    "stargazers_count": 25021,
+    "forks_count": 2526,
     "topics": [
       "android",
       "flowmodoro",
@@ -28,14 +28,14 @@
       "todo",
       "windows"
     ],
-    "updated_at": "2026-12-28T16:21:22Z"
+    "updated_at": "2026-12-29T15:01:13Z"
   },
   {
     "name": "Jarvis322/macos-sysdata",
     "html_url": "https://github.com/Jarvis322/macos-sysdata",
     "description": "See what is really inside macOS System Data and delete it item by item. A free menu bar app that explains every category and shows each command before it runs.",
     "language": "Swift",
-    "stargazers_count": 2624,
+    "stargazers_count": 2628,
     "forks_count": 107,
     "topics": [
       "cache-cleaner",
@@ -53,14 +53,14 @@
       "system-data",
       "xcode"
     ],
-    "updated_at": "2026-12-28T14:53:31Z"
+    "updated_at": "2026-12-29T14:32:45Z"
   },
   {
     "name": "dr-kbadawi/ttntfs",
     "html_url": "https://github.com/dr-kbadawi/ttntfs",
     "description": "TT NTFS Native: kext-free read/write NTFS for macOS, built on FSKit. GPL-2.0.",
     "language": "C",
-    "stargazers_count": 166,
+    "stargazers_count": 167,
     "forks_count": 9,
     "topics": [
       "apple-silicon",
@@ -70,7 +70,7 @@
       "menubar-app",
       "ntfs"
     ],
-    "updated_at": "2026-12-28T16:11:46Z"
+    "updated_at": "2026-12-28T17:36:33Z"
   },
   {
     "name": "MarkEdit-app/extensions",
@@ -78,7 +78,7 @@
     "description": "Official extension registry for MarkEdit.",
     "language": "JavaScript",
     "stargazers_count": 3,
-    "forks_count": 23,
+    "forks_count": 24,
     "topics": [],
     "updated_at": "2026-12-18T07:37:22Z"
   },
