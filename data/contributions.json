@@ -4,8 +4,8 @@
     "html_url": "https://github.com/super-productivity/super-productivity",
     "description": "A to-do list, time tracker and daily planner for focused personal work. Private, offline-first and open source.",
     "language": "TypeScript",
-    "stargazers_count": 25094,
-    "forks_count": 2555,
+    "stargazers_count": 25122,
+    "forks_count": 2565,
     "topics": [
       "android",
       "flowmodoro",
@@ -28,28 +28,28 @@
       "todo",
       "windows"
     ],
-    "updated_at": "2027-01-01T14:47:17Z"
+    "updated_at": "2027-01-02T13:01:27Z"
   },
   {
     "name": "consolelabs/hidden",
     "html_url": "https://github.com/consolelabs/hidden",
     "description": "An ultra-light MacOS utility that helps hide menu bar icons",
     "language": "Swift",
-    "stargazers_count": 16024,
-    "forks_count": 570,
+    "stargazers_count": 16038,
+    "forks_count": 571,
     "topics": [
       "macos",
       "swift",
       "utilities"
     ],
-    "updated_at": "2027-01-01T12:39:12Z"
+    "updated_at": "2027-01-02T13:40:08Z"
   },
   {
     "name": "Jarvis322/macos-sysdata",
     "html_url": "https://github.com/Jarvis322/macos-sysdata",
     "description": "See what is really inside macOS System Data and delete it item by item. A free menu bar app that explains every category and shows each command before it runs.",
     "language": "Swift",
-    "stargazers_count": 2643,
+    "stargazers_count": 2649,
     "forks_count": 107,
     "topics": [
       "cache-cleaner",
@@ -67,14 +67,14 @@
       "system-data",
       "xcode"
     ],
-    "updated_at": "2027-01-01T13:35:44Z"
+    "updated_at": "2027-01-02T13:15:29Z"
   },
   {
     "name": "dr-kbadawi/ttntfs",
     "html_url": "https://github.com/dr-kbadawi/ttntfs",
     "description": "TT NTFS Native: kext-free read/write NTFS for macOS, built on FSKit. GPL-2.0.",
     "language": "C",
-    "stargazers_count": 171,
+    "stargazers_count": 172,
     "forks_count": 9,
     "topics": [
       "apple-silicon",
@@ -84,7 +84,7 @@
       "menubar-app",
       "ntfs"
     ],
-    "updated_at": "2027-01-01T06:46:42Z"
+    "updated_at": "2027-01-02T12:57:25Z"
   },
   {
     "name": "MarkEdit-app/extensions",
